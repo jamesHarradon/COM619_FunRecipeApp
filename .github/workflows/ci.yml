@@ -1,0 +1,31 @@
+name: Lint, Format, and Type Check
+
+on: ['push', 'pull_request']
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    premissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format
+
+      - name: Type Check
+        run: npm run type-check
