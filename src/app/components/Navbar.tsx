@@ -54,7 +54,7 @@ const Navbar: React.FC = () => {
           Find Recipes
         </button>
         <button
-          onClick={() => router.push('/my-recipes')}
+          onClick={() => router.push('/my-recipes-page')}
           style={navButtonStyle}
         >
           My Recipes
