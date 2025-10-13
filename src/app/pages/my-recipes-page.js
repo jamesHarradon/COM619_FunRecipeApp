@@ -1,0 +1,45 @@
+import Navbar from '../components/Navbar';
+
+export default function MyRecipesPage() {
+  return (
+    <div className="h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 bg-white flex items-center">
+        <section className="w-full grid md:grid-cols-2 h-full">
+          {/* Left panel: copy */}
+          <div className="px-8 sm:px-12 py-14 md:py-20 flex flex-col justify-center gap-6">
+            <h2 className="text-green-600 text-6xl font-semibold tracking-wide font-[family-name:var(--font-lobster)]">Welcome</h2>
+
+            <h1 className="text-4xl leading-tight sm:text-7xl text-gray-900">
+              Fun Recipes
+              <br />
+              <span className="font-normal">for everyone, anytime</span>
+            </h1>
+
+            <div>
+              <a
+                href="#"
+                className="inline-flex items-center gap-3 rounded bg-green-600 px-5 py-3 text-white font-medium shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 transition"
+              >
+                Find out more
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-5"
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M3.75 12a.75.75 0 0 1 .75-.75h13.19l-4.72-4.72a.75.75 0 1 1 1.06-1.06l6 6a.75.75 0 0 1 0 1.06l-6 6a.75.75 0 1 1-1.06-1.06l4.72-4.72H4.5A.75.75 0 0 1 3.75 12Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
