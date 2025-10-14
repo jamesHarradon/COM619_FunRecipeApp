@@ -1,71 +1,68 @@
-import Image from "next/image";
-
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex">
-      {/* Left panel: login form */}
-      <div className="flex flex-1 flex-col justify-center px-8 sm:px-12 py-14 md:py-20 bg-white w-full md:w-1/2">
-        <div className="max-w-md mx-auto w-full">
-          <h1 className="text-4xl font-bold text-gray-900">Login</h1>
-          <p className="mt-2 text-gray-600">
-            Welcome back! Please log in below.
-          </p>
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--background)] text-[var(--foreground)]">
+      <div className="w-full max-w-sm rounded-xl shadow-xl p-10 bg-[var(--colour1)]">
+        <div className="flex flex-col items-center space-y-6">
+          <h1 className="text-4xl font-serif italic tracking-wider text-[var(--foreground)]">
+            FunRecipe
+          </h1>
 
-          <form className="mt-8 space-y-4">
+          <form className="w-full space-y-4">
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700">
-                Username
-              </label>
               <input
                 type="text"
                 id="username"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:ring-green-600 focus:border-green-600 sm:text-sm"
-                placeholder="Enter your username"
+                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                placeholder="Username"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
               <input
                 type="password"
                 id="password"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:ring-green-600 focus:border-green-600 sm:text-sm"
-                placeholder="********"
+                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                placeholder="Password"
               />
             </div>
 
-            {/* Sign In button */}
+            <div className="text-right">
+              <a
+                href="#"
+                className="text-xs text-[var(--hyperLink)]"
+              >
+                Forgotten Password?
+              </a>
+            </div>
+
             <button
               type="submit"
-              className="w-full flex justify-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 text-lg font-medium transition"
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition"
             >
-              Sign In
-            </button>
-
-            {/* Create New Account button */}
-            <button
-              type="button"
-              className="w-full flex justify-center py-3 px-6 border border-green-600 rounded-lg shadow-sm text-green-600 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 text-lg font-medium transition"
-            >
-              Create New Account
+              Login
             </button>
           </form>
-        </div>
-      </div>
 
-      {/* Right panel: big pizza image */}
-      <div className="hidden md:flex md:w-1/2 relative">
-        <Image
-          src="/images/pizza.jpg"
-          alt="Delicious pizza"
-          fill
-          className="object-cover"
-          priority
-        />
+          <p className="mt-4 text-sm text-[var(--foreground)]">
+            Don't have an account?{' '}
+            <a
+              href="#"
+              className="text-[var(--hyperLink)] font-medium"
+            >
+              Create
+            </a>
+          </p>
+
+          <a
+            href="#"
+            className="flex items-center text-sm text-[var(--foreground)] hover:text-gray-900 transition mt-4"
+          >
+            Continue as Guest
+            <span className="ml-1 text-lg leading-none">&rarr;</span>
+          </a>
+        </div>
       </div>
     </div>
   );
