@@ -46,7 +46,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-4 text-sm text-[var(--foreground)]">
-            Don't have an account?{' '}
+            Do not have an account?{' '}
             <a
               href="#"
               className="text-[var(--hyperLink)] font-medium"
