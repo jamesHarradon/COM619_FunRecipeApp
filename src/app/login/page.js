@@ -1,0 +1,69 @@
+export default function LoginPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--background)] text-[var(--foreground)]">
+      <div className="w-full max-w-sm rounded-xl shadow-xl p-10 bg-[var(--colour1)]">
+        <div className="flex flex-col items-center space-y-6">
+          <h1 className="text-4xl font-serif italic tracking-wider text-[var(--foreground)]">
+            FunRecipe
+          </h1>
+
+          <form className="w-full space-y-4">
+            <div>
+              <input
+                type="text"
+                id="username"
+                required
+                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                placeholder="Username"
+              />
+            </div>
+
+            <div>
+              <input
+                type="password"
+                id="password"
+                required
+                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                placeholder="Password"
+              />
+            </div>
+
+            <div className="text-right">
+              <a
+                href="#"
+                className="text-xs text-[var(--hyperLink)]"
+              >
+                Forgotten Password?
+              </a>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition"
+            >
+              Login
+            </button>
+          </form>
+
+          <p className="mt-4 text-sm text-[var(--foreground)]">
+            Do not have an account?{' '}
+            <a
+              href="#"
+              className="text-[var(--hyperLink)] font-medium"
+            >
+              Create
+            </a>
+          </p>
+
+          <a
+            href="#"
+            className="flex items-center text-sm text-[var(--foreground)] hover:text-gray-900 transition mt-4"
+          >
+            Continue as Guest
+            <span className="ml-1 text-lg leading-none">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
