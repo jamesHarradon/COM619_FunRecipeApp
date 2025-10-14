@@ -11,7 +11,7 @@ export default function LoginPage() {
             Welcome back! Please log in below.
           </p>
 
-          <form className="mt-8 space-y-6">
+          <form className="mt-8 space-y-4">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700">
                 Username
@@ -38,11 +38,20 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* Sign In button */}
             <button
               type="submit"
               className="w-full flex justify-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 text-lg font-medium transition"
             >
               Sign In
+            </button>
+
+            {/* Create New Account button */}
+            <button
+              type="button"
+              className="w-full flex justify-center py-3 px-6 border border-green-600 rounded-lg shadow-sm text-green-600 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 text-lg font-medium transition"
+            >
+              Create New Account
             </button>
           </form>
         </div>
