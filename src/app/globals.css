@@ -4,7 +4,7 @@
   --background: #d9d9d9;
   --foreground: #171717;
   --colour1: #ffffff;
-  --hyperLink: #7C7CED;
+  --hyperLink: #7c7ced;
 }
 
 @theme inline {
@@ -19,7 +19,7 @@
     --background: #333232;
     --foreground: #ededed;
     --colour1: #575757;
-    --hyperLink: #7C7CED;
+    --hyperLink: #7c7ced;
   }
 }
 

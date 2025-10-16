@@ -29,10 +29,7 @@ export default function LoginPage() {
             </div>
 
             <div className="text-right">
-              <a
-                href="#"
-                className="text-xs text-[var(--hyperLink)]"
-              >
+              <a href="#" className="text-xs text-[var(--hyperLink)]">
                 Forgotten Password?
               </a>
             </div>
@@ -47,10 +44,7 @@ export default function LoginPage() {
 
           <p className="mt-4 text-sm text-[var(--foreground)]">
             Do not have an account?{' '}
-            <a
-              href="#"
-              className="text-[var(--hyperLink)] font-medium"
-            >
+            <a href="#" className="text-[var(--hyperLink)] font-medium">
               Create
             </a>
           </p>

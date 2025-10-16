@@ -78,11 +78,11 @@ const Navbar: React.FC = () => {
         }}
       >
         <img
-          src='/images/avatar.jpg'
+          src="/images/avatar.jpg"
           alt="Avatar preview"
           className="h-12 w-12 rounded-full object-cover"
         />
-      </div >
+      </div>
     </nav>
   );
 };
