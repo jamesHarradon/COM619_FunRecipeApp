@@ -162,7 +162,6 @@ export default function RecipePage() {
                 <div key={i} className={css.commentRow}>
                   <div className={css.avatar}>
                     {c.profileImage?.data ? (
-                       
                       <Image
                         src={`data:${c.profileImage.contentType};base64,${c.profileImage.data}`}
                         alt={c.username || 'user'}
