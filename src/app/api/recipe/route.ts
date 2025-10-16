@@ -8,7 +8,8 @@ import { User } from '../../models/User';
  * 1 - search: text search on title/author
  * 2 - difficulty: filter by difficulty string
  * 3 - sortBy: one of title,difficulty,estimatedIngredientCost,timeEstimate,createdAt,likes
- * 4 - order - asc or desc
+ * 4 - order: asc or desc
+ * 5 - id: Get a specific recipes ID
  */
 
 export async function GET(req: Request) {
@@ -17,13 +18,85 @@ export async function GET(req: Request) {
 
   // Set the parameters from the API call
   const url = new URL(req.url);
+  const id = url.searchParams.get('id');
   const search = url.searchParams.get('search');
   const author = url.searchParams.get('author');
   const difficulty = url.searchParams.get('difficulty');
   const sortBy = url.searchParams.get('sortBy') || 'createdAt';
   const order = (url.searchParams.get('order') || 'desc').toLowerCase();
 
-  // Build MongoDB filter object
+  if (id) {
+    // If ID is provided, return only that recipe
+    const recipe = (await Recipe.findById(id).lean()) as any;
+    if (!recipe) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
+
+    // Collect usernames for author and comments
+    const usernamesSet = new Set<string>();
+    if (recipe.authorUsername) usernamesSet.add(recipe.authorUsername);
+    if (recipe.comments) {
+      recipe.comments.forEach((c: { username: string }) => {
+        if (c.username) usernamesSet.add(c.username);
+      });
+    }
+
+    let usersByUsername: Record<string, any> = {};
+    if (usernamesSet.size) {
+      const users = await User.find({
+        username: { $in: Array.from(usernamesSet) },
+      }).lean();
+      usersByUsername = users.reduce((acc: any, u: any) => {
+        acc[u.username] = u;
+        return acc;
+      }, {});
+    }
+
+    // Process the recipe as in your existing logic
+    const copy: any = { ...recipe };
+
+    if (Array.isArray(copy.imagesData)) {
+      copy.imagesData = copy.imagesData
+        .map((img: any) => {
+          if (img && img.data) {
+            return {
+              contentType: img.contentType,
+              data: img.data.toString('base64'),
+            };
+          }
+          return undefined;
+        })
+        .filter(Boolean);
+    }
+
+    if (copy.authorUsername && usersByUsername[copy.authorUsername]) {
+      const authorUser = usersByUsername[copy.authorUsername];
+      copy.authorName = authorUser.username;
+      if (authorUser.profileImage) {
+        copy.profileImage = {
+          contentType: authorUser.profileImage.contentType,
+          data: authorUser.profileImage.data.toString('base64'),
+        };
+      }
+    }
+
+    if (copy.comments) {
+      copy.comments = copy.comments.map((c: any) => {
+        const cc = { ...c };
+        const u = usersByUsername[cc.username];
+        if (u?.profileImage)
+          cc.profileImage = {
+            contentType: u.profileImage.contentType,
+            data: u.profileImage.data.toString('base64'),
+          };
+        return cc;
+      });
+    }
+
+    return NextResponse.json(copy);
+  }
+
+  // If no ID, fallback to search/filter logic
   const filter: any = {};
   if (search) {
     filter.$or = [
@@ -34,7 +107,6 @@ export async function GET(req: Request) {
   if (difficulty) filter.difficulty = difficulty;
   if (author) filter.authorUsername = author;
 
-  // Ensure valid fields are entered for sorting
   const allowed = [
     'title',
     'difficulty',
@@ -43,16 +115,13 @@ export async function GET(req: Request) {
     'createdAt',
     'likes',
   ];
-  const sortOrder = order === 'asc' ? 1 : -1; // 1 = ascending, -1 = descending
+  const sortOrder = order === 'asc' ? 1 : -1;
   const sort: any = allowed.includes(sortBy)
     ? { [sortBy]: sortOrder }
     : { createdAt: -1 };
 
-  // Query the database, based on the filter and sort
   const recipes = await Recipe.find(filter).sort(sort).lean();
 
-  // Collect all usernames referenced in authorUsername and comments.
-  // This is needed to then retrieve other info about users e.g. profile pictures.
   const usernamesSet = new Set<string>();
   recipes.forEach((r) => {
     if (r.authorUsername) usernamesSet.add(r.authorUsername);
@@ -62,7 +131,6 @@ export async function GET(req: Request) {
       });
   });
 
-  // Fetch the required users data
   let usersByUsername: Record<string, any> = {};
   if (usernamesSet.size) {
     const users = await User.find({
@@ -77,12 +145,10 @@ export async function GET(req: Request) {
   const out = recipes.map((r) => {
     const copy: any = { ...r };
 
-    // Convert recipe image buffers into base64 (same logic as user API)
     if (Array.isArray(copy.imagesData)) {
       copy.imagesData = copy.imagesData
         .map((img: any) => {
           if (img && img.data) {
-            // Only return raw base64 data (no data:image/... prefix)
             return {
               contentType: img.contentType,
               data: img.data.toString('base64'),
@@ -93,18 +159,17 @@ export async function GET(req: Request) {
         .filter(Boolean);
     }
 
-    // Attach authorName and profileImage
     if (copy.authorUsername && usersByUsername[copy.authorUsername]) {
       const authorUser = usersByUsername[copy.authorUsername];
       copy.authorName = authorUser.username;
-      const profileImage = {
-        contentType: authorUser.profileImage.contentType,
-        data: authorUser.profileImage.data.toString('base64'),
-      };
-      if (profileImage) copy.profileImage = profileImage;
+      if (authorUser.profileImage) {
+        copy.profileImage = {
+          contentType: authorUser.profileImage.contentType,
+          data: authorUser.profileImage.data.toString('base64'),
+        };
+      }
     }
 
-    // Attach comment user profile images
     if (copy.comments) {
       copy.comments = copy.comments.map((c: any) => {
         const cc = { ...c };
@@ -121,7 +186,6 @@ export async function GET(req: Request) {
     return copy;
   });
 
-  // Send the JSON response to the client
   return NextResponse.json(out);
 }
 

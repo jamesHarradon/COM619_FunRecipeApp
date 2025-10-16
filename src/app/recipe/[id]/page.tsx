@@ -15,18 +15,23 @@ export default function RecipePage() {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
     fetch(`${baseUrl}/api/recipe?id=${id}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || 'Recipe not found');
+        }
         return res.json();
       })
-      .then((data) => setRecipe(Array.isArray(data) ? data[0] : data))
-      .catch((err) => console.error('Error loading recipe:', err));
+      .then((data) => {
+        setRecipe(Array.isArray(data) ? data[0] : data);
+        setLoading(false);
+      });
   }, [id]);
 
   if (!recipe) {
     return (
-      <div style={{ padding: 24 }}>
+      <div style={{ padding: 24, textAlign: 'center' }}>
         <Navbar />
-        <h1>Loading recipe...</h1>
+        <h1>Recipe not found</h1>
       </div>
     );
   }
@@ -229,10 +234,21 @@ export default function RecipePage() {
           {/* STEPS */}
           <section style={{ background: '#fff', padding: 18 }}>
             <h3 style={{ fontSize: 24, margin: '0 0 12px 0' }}>Recipe</h3>
-            {recipe.steps?.map((s: string, idx: number) => (
-              <div key={idx} style={{ marginBottom: 12 }}>
-                <p style={{ margin: 0, color: '#333' }}>{s}</p>
-              </div>
+            {recipe.steps?.map((step: string, idx: number) => (
+              <p
+                key={idx}
+                style={{ margin: 0, color: '#333', lineHeight: 1.5 }}
+              >
+                {step
+                  .split('\n')
+                  .map((line, lineIdx) =>
+                    line.trim() === '' ? (
+                      <br key={lineIdx} />
+                    ) : (
+                      <span key={lineIdx}>{line.trim()} </span>
+                    ),
+                  )}
+              </p>
             ))}
 
             {/* COMMENT INPUT */}
