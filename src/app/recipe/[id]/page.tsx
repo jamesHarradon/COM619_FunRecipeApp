@@ -5,12 +5,12 @@ import Navbar from "../../components/Navbar";
 import css from "./page.module.css";
 
 export default function RecipePage() {
-  const { id } = useParams(); // 🔹 Get recipe ID from URL
+  const { id } = useParams(); // Get recipe ID from URL
   const [recipe, setRecipe] = useState<any>(null);
   const [commentText, setCommentText] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Fetch a single recipe by ID
+  // Get the recipe to display on page
   useEffect(() => {
     if (!id) return;
     const baseUrl =
@@ -25,34 +25,6 @@ export default function RecipePage() {
       .catch((err) => console.error("Error loading recipe:", err));
   }, [id]);
 
-  // Post a comment
-  const handlePostComment = async () => {
-    if (!commentText.trim() || !id) return;
-    setLoading(true);
-    try {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-      const res = await fetch(
-        `${baseUrl}/api/recipe?id=${id}&action=comment`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: commentText }),
-        }
-      );
-      if (res.ok) {
-        const updatedRecipe = await res.json();
-        setRecipe(updatedRecipe);
-        setCommentText("");
-      } else {
-        console.error("Failed to post comment:", await res.text());
-      }
-    } catch (err) {
-      console.error("Error posting comment:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (!recipe) {
     return (
@@ -70,19 +42,14 @@ export default function RecipePage() {
       ? `data:${firstImage.contentType};base64,${firstImage.data}`
       : recipe.images?.[0] || "/next.svg";
 
-  const placeholderBase64 =
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
-  const placeholderDataUrl = `data:image/png;base64,${placeholderBase64}`;
-
   return (
     <div className={css.page}>
       <Navbar />
       <main className={css.container}>
         <div className={css.header}>
           <div className={css.imageWrap}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={imageSrc || placeholderDataUrl}
+              src={imageSrc}
               alt={recipe.title || "recipe"}
               className={css.image}
             />
@@ -94,17 +61,17 @@ export default function RecipePage() {
 
             <div className={css.metaRow}>
               <div>
-                Time Estimate: <strong>{recipe.timeEstimate || "—"}</strong>
+                Time Estimate: <strong>{recipe.timeEstimate || "-"}</strong>
               </div>
               <div>
-                Difficulty Level: <strong>{recipe.difficulty || "—"}</strong>
+                Difficulty Level: <strong>{recipe.difficulty || "-"}</strong>
               </div>
               <div>
                 Estimated Ingredient Cost:{" "}
                 <strong>
                   {recipe.estimatedIngredientCost
                     ? `£${recipe.estimatedIngredientCost}`
-                    : "—"}
+                    : "-"}
                 </strong>
               </div>
             </div>
@@ -114,7 +81,6 @@ export default function RecipePage() {
             <div className={css.authorWrap}>
               <div className={css.authorAvatar}>
                 {recipe.profileImage?.data ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={`data:${recipe.profileImage.contentType};base64,${recipe.profileImage.data}`}
                     alt={recipe.authorUsername || "author"}
@@ -176,7 +142,6 @@ export default function RecipePage() {
                 }}
               />
               <button
-                onClick={handlePostComment}
                 disabled={loading}
                 style={{
                   backgroundColor: "#78C047",
