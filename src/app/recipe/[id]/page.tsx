@@ -13,7 +13,7 @@ export default function RecipePage() {
   useEffect(() => {
     if (!id) return;
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-    fetch(`${baseUrl}/api/recipe?id=${id}`, { next: { revalidate: 0 } })
+    fetch(`${baseUrl}/api/recipe?id=${id}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(await res.text());
         return res.json();
