@@ -263,11 +263,11 @@ export async function DELETE(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    // Connect to the database
     await connectToDatabase();
     const url = new URL(req.url);
     const id = url.searchParams.get('id');
     const action = url.searchParams.get('action');
+
     if (!id)
       return NextResponse.json({ error: 'Missing id param' }, { status: 400 });
 
@@ -278,6 +278,14 @@ export async function PATCH(req: Request) {
         { $inc: { likes: increment } },
         { new: true },
       ).lean();
+
+      if (!updated) {
+        return NextResponse.json(
+          { error: 'Recipe not found' },
+          { status: 404 },
+        );
+      }
+
       return NextResponse.json(updated);
     }
 
