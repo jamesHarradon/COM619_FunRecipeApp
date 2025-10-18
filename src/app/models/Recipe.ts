@@ -1,0 +1,81 @@
+// models/Recipe.ts
+import { Schema, models, model, Document } from 'mongoose';
+
+export interface Ingredient {
+  amount: number;
+  unit: string;
+  name: string;
+}
+
+export interface Comment {
+  username?: string;
+  text: string;
+  createdAt: Date;
+}
+
+export interface ImageData {
+  data: Buffer;
+  contentType: string;
+}
+
+export interface RecipeDocument extends Document {
+  title: string;
+  description?: string;
+  imagesData?: ImageData[];
+  timeEstimate?: string;
+  difficulty?: 'Easy' | 'Moderate' | 'Hard' | string;
+  estimatedIngredientCost?: string;
+  ingredients: Ingredient[];
+  steps: string[];
+  comments: Comment[];
+  authorUsername?: string;
+  likes?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const IngredientSchema = new Schema<Ingredient>(
+  {
+    amount: { type: Number, required: true, default: 1 },
+    unit: { type: String, required: true },
+    name: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const CommentSchema = new Schema<Comment>(
+  {
+    username: { type: String },
+    text: { type: String, required: true },
+    createdAt: { type: Date, default: () => new Date() },
+  },
+  { _id: false },
+);
+
+const ImageSchema = new Schema<ImageData>(
+  {
+    data: { type: Buffer, required: true },
+    contentType: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const RecipeSchema = new Schema<RecipeDocument>(
+  {
+    title: { type: String, required: true },
+    description: { type: String },
+    imagesData: { type: [ImageSchema], default: [] },
+    timeEstimate: { type: String },
+    difficulty: { type: String },
+    estimatedIngredientCost: { type: String },
+    ingredients: { type: [IngredientSchema], default: [] },
+    steps: { type: [String], default: [] },
+    comments: { type: [CommentSchema], default: [] },
+    authorUsername: { type: String },
+    likes: { type: Number, default: 0 },
+  },
+  { timestamps: true },
+);
+
+export const Recipe =
+  models.Recipe || model<RecipeDocument>('Recipe', RecipeSchema);

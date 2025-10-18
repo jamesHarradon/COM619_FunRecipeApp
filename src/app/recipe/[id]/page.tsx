@@ -1,0 +1,356 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import Navbar from '../../components/Navbar';
+import Image from 'next/image';
+
+export default function RecipePage() {
+  const { id } = useParams();
+  const [recipe, setRecipe] = useState<any>(null);
+  const [commentText, setCommentText] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    fetch(`${baseUrl}/api/recipe?id=${id}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || 'Recipe not found');
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setRecipe(Array.isArray(data) ? data[0] : data);
+        setLoading(false);
+      });
+  }, [id]);
+
+  if (!recipe) {
+    return (
+      <div style={{ padding: 24, textAlign: 'center' }}>
+        <Navbar />
+        <h1>Recipe not found</h1>
+      </div>
+    );
+  }
+
+  const firstImage = recipe.imagesData?.[0];
+  const imageSrc =
+    firstImage?.data && firstImage?.contentType
+      ? `data:${firstImage.contentType};base64,${firstImage.data}`
+      : recipe.images?.[0] || '/next.svg';
+
+  return (
+    <div
+      style={{
+        background: '#fff',
+        color: '#222',
+        minHeight: '100vh',
+        fontFamily: 'Inter, Arial, Helvetica, sans-serif',
+      }}
+    >
+      <Navbar />
+      <main
+        style={{
+          width: '100%',
+          margin: 0,
+          background: '#fff',
+          padding: '24px 40px',
+        }}
+      >
+        {/* HEADER */}
+        <div
+          style={{
+            display: 'flex',
+            gap: 20,
+            alignItems: 'stretch',
+            position: 'relative',
+          }}
+        >
+          {/* IMAGE */}
+          <div style={{ width: 430, flexShrink: 0 }}>
+            <Image
+              src={imageSrc}
+              alt={recipe.title || 'recipe'}
+              width={430}
+              height={430}
+              style={{
+                objectFit: 'cover',
+                border: '6px solid #fff',
+                boxShadow: '0 8px 28px rgba(0,0,0,0.08)',
+                borderRadius: '6px',
+              }}
+            />
+          </div>
+
+          {/* TITLE / META */}
+          <div style={{ flex: 1 }}>
+            <h1 style={{ margin: 0, fontSize: 32, color: '#111' }}>
+              {recipe.title}
+            </h1>
+            <p style={{ marginTop: 6, color: '#555' }}>{recipe.description}</p>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+                alignItems: 'flex-start',
+                marginTop: 8,
+                color: '#666',
+                fontSize: 13,
+              }}
+            >
+              <div>
+                Time Estimate: <strong>{recipe.timeEstimate || '-'}</strong>
+              </div>
+              <div>
+                Difficulty Level: <strong>{recipe.difficulty || '-'}</strong>
+              </div>
+              <div>
+                Estimated Ingredient Cost:{' '}
+                <strong>
+                  {recipe.estimatedIngredientCost
+                    ? `£${recipe.estimatedIngredientCost}`
+                    : '-'}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* AUTHOR */}
+          <div
+            style={{
+              marginLeft: 0,
+              position: 'absolute',
+              right: 0,
+              bottom: 0,
+              display: 'flex',
+              alignItems: 'center',
+              zIndex: 5,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                justifyContent: 'flex-end',
+              }}
+            >
+              <div
+                style={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: '50%',
+                  background: '#ddd',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 18,
+                  color: '#333',
+                  overflow: 'hidden',
+                  flex: '0 0 auto',
+                }}
+              >
+                {recipe.profileImage?.data ? (
+                  <Image
+                    src={`data:${recipe.profileImage.contentType};base64,${recipe.profileImage.data}`}
+                    alt={recipe.authorUsername || 'author'}
+                    width={64}
+                    height={64}
+                    style={{
+                      objectFit: 'cover',
+                      borderRadius: 'inherit',
+                    }}
+                  />
+                ) : (
+                  (recipe.authorUsername || 'A')[0]
+                )}
+              </div>
+              <div
+                style={{
+                  fontStyle: 'italic',
+                  color: '#333',
+                  fontSize: 20,
+                  fontWeight: 600,
+                }}
+              >
+                {recipe.authorUsername || recipe.authorId}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CONTENT */}
+        <div style={{ display: 'block', marginTop: 18 }}>
+          {/* INGREDIENTS */}
+          <section
+            style={{
+              background: '#fff',
+              padding: 18,
+              borderBottom: '1px solid #eee',
+            }}
+          >
+            <h3 style={{ fontSize: 24, margin: '0 0 12px 0' }}>Ingredients</h3>
+            <ul
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                gap: '10px 18px',
+                listStyle: 'none',
+                margin: 0,
+                padding: 0,
+              }}
+            >
+              {recipe.ingredients?.map((ing: any, i: number) => (
+                <li
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    gap: 10,
+                    alignItems: 'baseline',
+                    padding: '6px 0',
+                  }}
+                >
+                  <span style={{ color: '#333', marginRight: 6 }}>•</span>
+                  <div style={{ color: '#333' }}>
+                    {ing.amount
+                      ? `${ing.amount}${
+                          ing.unit?.toLowerCase() !== 'quantity'
+                            ? ` ${ing.unit}`
+                            : ''
+                        } `
+                      : ''}
+                    {ing.name}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* STEPS */}
+          <section style={{ background: '#fff', padding: 18 }}>
+            <h3 style={{ fontSize: 24, margin: '0 0 12px 0' }}>Recipe</h3>
+            {recipe.steps?.map((step: string, idx: number) => (
+              <p
+                key={idx}
+                style={{ margin: 0, color: '#333', lineHeight: 1.5 }}
+              >
+                {step
+                  .split('\n')
+                  .map((line, lineIdx) =>
+                    line.trim() === '' ? (
+                      <br key={lineIdx} />
+                    ) : (
+                      <span key={lineIdx}>{line.trim()} </span>
+                    ),
+                  )}
+              </p>
+            ))}
+
+            {/* COMMENT INPUT */}
+            <div style={{ marginTop: 24, display: 'flex', gap: 8 }}>
+              <input
+                type="text"
+                placeholder="Write a comment..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                style={{
+                  flex: 1,
+                  padding: '10px 12px',
+                  borderRadius: 6,
+                  border: '1px solid #ccc',
+                  fontSize: 14,
+                }}
+              />
+              <button
+                disabled={loading}
+                style={{
+                  backgroundColor: '#78C047',
+                  color: 'white',
+                  padding: '10px 16px',
+                  border: 'none',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                {loading ? 'Posting...' : 'Post'}
+              </button>
+            </div>
+
+            {/* COMMENTS */}
+            <div
+              style={{
+                marginTop: 20,
+                borderTop: '1px solid #eee',
+                paddingTop: 16,
+              }}
+            >
+              {recipe.comments?.map((c: any, i: number) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    gap: 20,
+                    marginBottom: 12,
+                    alignItems: 'flex-start',
+                    minHeight: 56,
+                    paddingTop: 4,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: '50%',
+                      background: '#ddd',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 13,
+                      color: '#333',
+                      overflow: 'hidden',
+                      flex: '0 0 auto',
+                    }}
+                  >
+                    {c.profileImage?.data ? (
+                      <Image
+                        src={`data:${c.profileImage.contentType};base64,${c.profileImage.data}`}
+                        alt={c.username || 'user'}
+                        width={48}
+                        height={48}
+                        style={{
+                          objectFit: 'cover',
+                          borderRadius: 'inherit',
+                        }}
+                      />
+                    ) : (
+                      (c.username || 'U')[0]
+                    )}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>
+                      {c.username || 'Unknown'}
+                    </div>
+                    <div style={{ color: '#444', lineHeight: 1.4 }}>
+                      {c.text}
+                    </div>
+                    <div style={{ color: '#999', fontSize: 12 }}>
+                      {c.createdAt
+                        ? new Date(c.createdAt).toLocaleString()
+                        : ''}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import Navbar from './components/Navbar';
-import Image from "next/image";
+import Image from 'next/image';
 
 export default function DashboardPage() {
   return (
@@ -9,7 +9,9 @@ export default function DashboardPage() {
         <section className="w-full grid md:grid-cols-2 h-full">
           {/* Left panel: copy */}
           <div className="px-8 sm:px-12 py-14 md:py-20 flex flex-col justify-center gap-6">
-            <h2 className="text-green-600 text-6xl font-semibold tracking-wide font-[family-name:var(--font-lobster)]">Welcome</h2>
+            <h2 className="text-green-600 text-6xl font-semibold tracking-wide font-[family-name:var(--font-lobster)]">
+              Welcome
+            </h2>
 
             <h1 className="text-4xl leading-tight sm:text-7xl text-gray-900">
               Fun Recipes

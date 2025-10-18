@@ -1,20 +1,20 @@
-import { Lobster, Geist_Mono, Dancing_Script } from "next/font/google";
-import "./globals.css";
+import { Lobster, Geist_Mono, Dancing_Script } from 'next/font/google';
+import './globals.css';
 
 const lobster = Lobster({
-  variable: "--font-lobster",
-  subsets: ["latin"],
-  weight: "400",
+  variable: '--font-lobster',
+  subsets: ['latin'],
+  weight: '400',
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 const dancingScript = Dancing_Script({
-  variable: "--font-dancing-script",
-  subsets: ["latin"],
+  variable: '--font-dancing-script',
+  subsets: ['latin'],
 });
 
 export const metadata = {
