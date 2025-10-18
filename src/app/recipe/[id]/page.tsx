@@ -8,30 +8,55 @@ export default function RecipePage() {
   const { id } = useParams();
   const [recipe, setRecipe] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // <-- Start in loading state
+  const [notFound, setNotFound] = useState(false); // <-- For missing recipes
 
   useEffect(() => {
     if (!id) return;
+
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    setLoading(true);
+    setNotFound(false);
+
     fetch(`${baseUrl}/api/recipe?id=${id}`)
       .then(async (res) => {
         if (!res.ok) {
-          const text = await res.text();
-          throw new Error(text || 'Recipe not found');
+          throw new Error('Recipe not found');
         }
         return res.json();
       })
       .then((data) => {
-        setRecipe(Array.isArray(data) ? data[0] : data);
+        const recipeData = Array.isArray(data) ? data[0] : data;
+        if (!recipeData) {
+          setNotFound(true);
+        } else {
+          setRecipe(recipeData);
+        }
+      })
+      .catch(() => {
+        setNotFound(true);
+      })
+      .finally(() => {
         setLoading(false);
       });
   }, [id]);
 
-  if (!recipe) {
+  // --- LOADING STATE ---
+  if (loading) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
         <Navbar />
-        <h1>Recipe not found</h1>
+        <h1>Loading recipe...</h1>
+      </div>
+    );
+  }
+
+  // --- NOT FOUND STATE ---
+  if (notFound || !recipe) {
+    return (
+      <div style={{ padding: 24, textAlign: 'center' }}>
+        <Navbar />
+        <h1>Recipe does not exist</h1>
       </div>
     );
   }

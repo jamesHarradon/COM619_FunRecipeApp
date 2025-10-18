@@ -19,7 +19,7 @@ const Navbar: React.FC = () => {
     >
       {/* Left Side - Logo */}
       <div
-        onClick={() => router.push('/dashboard')}
+        onClick={() => router.push('/')}
         style={{
           color: '#FFF',
           fontFamily: 'jsMath-cmti10, serif',
@@ -41,16 +41,10 @@ const Navbar: React.FC = () => {
           alignItems: 'center',
         }}
       >
-        <button
-          onClick={() => router.push('/dashboard')}
-          style={navButtonStyle}
-        >
+        <button onClick={() => router.push('/')} style={navButtonStyle}>
           Home
         </button>
-        <button
-          onClick={() => router.push('/find-recipes')}
-          style={navButtonStyle}
-        >
+        <button onClick={() => router.push('/search')} style={navButtonStyle}>
           Find Recipes
         </button>
         <button
