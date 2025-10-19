@@ -1,5 +1,6 @@
 import { POST, GET, PUT, DELETE, PATCH } from '../src/app/api/recipe/route';
 import { Recipe } from '../src/app/models/Recipe';
+import { User, UserDocument } from '../src/app/models/User';
 
 // ================================
 // Recipe API Tests
@@ -164,30 +165,96 @@ describe('Recipe API', () => {
   // PATCH Tests
   // ================================
   describe('PATCH /api/recipe', () => {
-    it('should like and unlike recipe', async () => {
+    let user: any;
+
+    beforeEach(async () => {
+      user = await User.create({
+        username: 'tester',
+        passwordHash: 'hash',
+        likes: [],
+        favorites: [],
+      });
+    });
+
+    it('should like and unlike recipe and update user likes', async () => {
       const recipe = await Recipe.create({
         title: 'Cake',
         ingredients: [],
         steps: [],
       });
+
+      // LIKE request
       const likeReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=like`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=like&username=${user.username}`,
       } as any;
+
       const res1 = await PATCH(likeReq);
+      expect(res1.status).toBe(200);
       const body1 = await res1.json();
       expect(body1.likes).toBe(1);
 
+      const updatedUser1 = (await User.findOne({
+        username: user.username,
+      }).lean()) as UserDocument | null;
+      expect(updatedUser1?.likes).toContain(recipe._id.toString());
+
+      // UNLIKE request
       const unlikeReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=unlike`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=unlike&username=${user.username}`,
       } as any;
+
       const res2 = await PATCH(unlikeReq);
+      expect(res2.status).toBe(200);
       const body2 = await res2.json();
       expect(body2.likes).toBe(0);
+
+      const updatedUser2 = (await User.findOne({
+        username: user.username,
+      }).lean()) as UserDocument | null;
+      expect(updatedUser2?.likes).not.toContain(recipe._id.toString());
+    });
+
+    it('should favourite and unfavourite recipe and update user favourites', async () => {
+      const recipe = await Recipe.create({
+        title: 'Brownie',
+        ingredients: [],
+        steps: [],
+      });
+
+      // FAVOURITE request
+      const favReq = {
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=favourite&username=${user.username}`,
+      } as any;
+
+      const res1 = await PATCH(favReq);
+      expect(res1.status).toBe(200);
+      const body1 = await res1.json();
+      expect(body1.favouritedByUser).toBe(true);
+
+      const updatedUser1 = (await User.findOne({
+        username: user.username,
+      }).lean()) as UserDocument | null;
+      expect(updatedUser1?.favorites).toContain(recipe._id.toString());
+
+      // UNFAVOURITE request
+      const unfavReq = {
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=unfavourite&username=${user.username}`,
+      } as any;
+
+      const res2 = await PATCH(unfavReq);
+      expect(res2.status).toBe(200);
+      const body2 = await res2.json();
+      expect(body2.favouritedByUser).toBe(false);
+
+      const updatedUser2 = (await User.findOne({
+        username: user.username,
+      }).lean()) as UserDocument | null;
+      expect(updatedUser2?.favorites).not.toContain(recipe._id.toString());
     });
 
     it('should return 404 when liking non-existent recipe', async () => {
       const req = {
-        url: 'http://localhost/api/recipe?id=000000000000000000000000&action=like',
+        url: `http://localhost/api/recipe?id=000000000000000000000000&action=like&username=${user.username}`,
       } as any;
       const res = await PATCH(req);
       expect(res.status).toBe(404);
@@ -200,7 +267,20 @@ describe('Recipe API', () => {
         steps: [],
       });
       const req = {
-        url: `http://localhost/api/recipe?id=${recipe._id}`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&username=${user.username}`,
+      } as any;
+      const res = await PATCH(req);
+      expect(res.status).toBe(400);
+    });
+
+    it('should return 400 when missing username parameter', async () => {
+      const recipe = await Recipe.create({
+        title: 'Pie',
+        ingredients: [],
+        steps: [],
+      });
+      const req = {
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=like`,
       } as any;
       const res = await PATCH(req);
       expect(res.status).toBe(400);
