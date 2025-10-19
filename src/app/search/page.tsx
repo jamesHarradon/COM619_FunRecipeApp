@@ -30,6 +30,31 @@ export default function FindRecipes() {
   const [order, setOrder] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(false);
 
+  // favourites state: map of recipeId -> boolean
+  const [favourites, setFavourites] = useState<Record<string, boolean>>({});
+
+  // load favourites from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('favouritedRecipes');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') setFavourites(parsed);
+      }
+    } catch (e) {
+      console.warn('Failed to read favourites from localStorage', e);
+    }
+  }, []);
+
+  // persist favourites to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem('favouritedRecipes', JSON.stringify(favourites));
+    } catch (e) {
+      console.warn('Failed to save favourites to localStorage', e);
+    }
+  }, [favourites]);
+
   async function fetchRecipes() {
     setLoading(true);
     try {
@@ -97,21 +122,44 @@ export default function FindRecipes() {
 
   useEffect(() => {
     fetchRecipes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, difficulty, sortBy, order]);
 
   async function handleLike(id: string) {
+    // Optimistic local update first
+    setRecipes((prev) =>
+      prev.map((r) =>
+        String(r._id) === id ? { ...r, likes: (r.likes ?? 0) + 1 } : r,
+      ),
+    );
+
+    // Then send to server in background
     try {
       const res = await fetch(
         `/api/recipe?id=${encodeURIComponent(id)}&action=like`,
-        {
-          method: 'PATCH',
-        },
+        { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to like');
-      fetchRecipes();
     } catch (err) {
       console.error(err);
+      // Revert like on error
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === id
+            ? { ...r, likes: Math.max((r.likes ?? 1) - 1, 0) }
+            : r,
+        ),
+      );
     }
+  }
+
+  // Toggle favourite locally (no backend)
+  function toggleFavourite(id: string) {
+    setFavourites((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      if (!next[id]) delete next[id];
+      return next;
+    });
   }
 
   function renderMetaLine(recipe: any) {
@@ -124,7 +172,7 @@ export default function FindRecipes() {
           <strong>Difficulty:</strong> {recipe.difficulty ?? '—'}
         </div>
         <div>
-          <strong>Estimated Cost:</strong> £
+          <strong>Estimated Cost:</strong>{' '}
           {recipe.estimatedIngredientCost ?? '—'}
         </div>
       </div>
@@ -227,6 +275,9 @@ export default function FindRecipes() {
                   ? `data:${firstImage.contentType};base64,${firstImage.data}`
                   : PLACEHOLDER_SVG_DATA_URI;
 
+              const recipeId = String(r._id ?? r.id ?? key);
+              const isFavourited = Boolean(favourites[recipeId]);
+
               return (
                 <article
                   key={key}
@@ -252,13 +303,42 @@ export default function FindRecipes() {
                         <h2 className="text-2xl font-semibold leading-tight">
                           {r.title}
                         </h2>
+
+                        {/* like + favourite controls */}
                         <div className="flex items-center gap-3 text-sm">
+                          {/* LIKE (emoji) */}
                           <button
                             onClick={() => handleLike(String(r._id))}
-                            className="flex items-center gap-1 text-red-500 hover:text-red-600"
+                            className="flex items-center gap-1 hover:opacity-90"
+                            title="Like"
                           >
-                            <span>♥</span>
-                            <span>{r.likes ?? 0}</span>
+                            <span style={{ fontSize: 18 }}>❤️</span>
+                            <span style={{ fontSize: 14, color: '#333' }}>
+                              {r.likes ?? 0}
+                            </span>
+                          </button>
+
+                          {/* FAVOURITE (local only) */}
+                          <button
+                            onClick={() => toggleFavourite(recipeId)}
+                            className="flex items-center gap-1 hover:opacity-90"
+                            title={
+                              isFavourited
+                                ? 'Remove favourite'
+                                : 'Add favourite'
+                            }
+                          >
+                            <span
+                              style={{
+                                fontSize: 34,
+                                color: isFavourited ? '#FFD700' : '#888',
+                                transform: isFavourited ? 'scale(1.1)' : 'none',
+                                transition:
+                                  'color 0.12s ease, transform 0.12s ease',
+                              }}
+                            >
+                              {isFavourited ? '★' : '☆'}
+                            </span>
                           </button>
                         </div>
                       </div>

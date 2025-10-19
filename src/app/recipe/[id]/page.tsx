@@ -8,38 +8,77 @@ export default function RecipePage() {
   const { id } = useParams();
   const [recipe, setRecipe] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
-  const [loading, setLoading] = useState(true); // <-- Start in loading state
-  const [notFound, setNotFound] = useState(false); // <-- For missing recipes
+  const [loading, setLoading] = useState(true);
+  const [posting, setPosting] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [likes, setLikes] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const [favourited, setFavourited] = useState(false); // ⭐ toggle state
+
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
   useEffect(() => {
     if (!id) return;
-
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
     setLoading(true);
     setNotFound(false);
 
     fetch(`${baseUrl}/api/recipe?id=${id}`)
       .then(async (res) => {
-        if (!res.ok) {
-          throw new Error('Recipe not found');
-        }
+        if (!res.ok) throw new Error('Recipe not found');
         return res.json();
       })
       .then((data) => {
         const recipeData = Array.isArray(data) ? data[0] : data;
-        if (!recipeData) {
-          setNotFound(true);
-        } else {
+        if (!recipeData) setNotFound(true);
+        else {
           setRecipe(recipeData);
+          setLikes(recipeData.likes || 0);
         }
       })
-      .catch(() => {
-        setNotFound(true);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+      .catch(() => setNotFound(true))
+      .finally(() => setLoading(false));
   }, [id]);
+
+  // --- Like toggle handler ---
+  const handleLike = async () => {
+    if (!id) return;
+    const action = liked ? 'unlike' : 'like';
+    setLiked(!liked);
+    setLikes((prev) => prev + (liked ? -1 : 1)); // optimistic UI update
+
+    try {
+      const res = await fetch(
+        `${baseUrl}/api/recipe?id=${id}&action=${action}`,
+        {
+          method: 'PATCH',
+        },
+      );
+      if (!res.ok) throw new Error('Failed to update like');
+      const updated = await res.json();
+      setLikes(updated.likes ?? 0);
+    } catch {
+      // revert optimistic update if failed
+      setLiked((prev) => !prev);
+      setLikes((prev) => prev + (liked ? 1 : -1));
+    }
+  };
+
+  // --- Favourite toggle handler (visual only) ---
+  const handleFavourite = () => {
+    setFavourited((prev) => !prev);
+  };
+
+  // --- Comment submission handler (no backend yet) ---
+  const handlePostComment = async () => {
+    // placeholder behaviour — no real server call until you add auth / API
+    if (!commentText.trim()) return;
+    setPosting(true);
+    // small visual feedback then clear input
+    setTimeout(() => {
+      setPosting(false);
+      setCommentText('');
+    }, 600);
+  };
 
   // --- LOADING STATE ---
   if (loading) {
@@ -94,6 +133,54 @@ export default function RecipePage() {
             position: 'relative',
           }}
         >
+          {/* LIKE + FAVOURITE BUTTONS */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 24,
+              fontSize: 28,
+              userSelect: 'none',
+            }}
+          >
+            {/* LIKE BUTTON */}
+            <div
+              onClick={handleLike}
+              style={{
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                color: liked ? 'red' : '#aaa',
+              }}
+              title={liked ? 'Unlike' : 'Like'}
+            >
+              ❤️ <span style={{ fontSize: 18, color: '#333' }}>{likes}</span>
+            </div>
+
+            {/* FAVOURITE BUTTON */}
+            <div
+              onClick={handleFavourite}
+              style={{
+                cursor: 'pointer',
+                color: favourited ? '#FFD700' : '#aaa',
+                fontSize: 34,
+                transition: 'color 0.2s ease, transform 0.12s ease',
+                transform: favourited ? 'scale(1.5)' : 'scale(1.2)',
+              }}
+              title={
+                favourited
+                  ? 'Remove from favourites (coming soon)'
+                  : 'Add to favourites (coming soon)'
+              }
+            >
+              {favourited ? '★' : '☆'}
+            </div>
+          </div>
+
           {/* IMAGE */}
           <div style={{ width: 430, flexShrink: 0 }}>
             <Image
@@ -276,8 +363,15 @@ export default function RecipePage() {
               </p>
             ))}
 
-            {/* COMMENT INPUT */}
-            <div style={{ marginTop: 24, display: 'flex', gap: 8 }}>
+            {/* COMMENT INPUT (placed ABOVE comments as requested) */}
+            <div
+              style={{
+                marginTop: 24,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
               <input
                 type="text"
                 placeholder="Write a comment..."
@@ -292,7 +386,8 @@ export default function RecipePage() {
                 }}
               />
               <button
-                disabled={loading}
+                disabled={posting}
+                onClick={handlePostComment}
                 style={{
                   backgroundColor: '#78C047',
                   color: 'white',
@@ -303,11 +398,11 @@ export default function RecipePage() {
                   fontWeight: 600,
                 }}
               >
-                {loading ? 'Posting...' : 'Post'}
+                {posting ? 'Posting...' : 'Post'}
               </button>
             </div>
 
-            {/* COMMENTS */}
+            {/* COMMENTS (below the input) */}
             <div
               style={{
                 marginTop: 20,
@@ -315,63 +410,67 @@ export default function RecipePage() {
                 paddingTop: 16,
               }}
             >
-              {recipe.comments?.map((c: any, i: number) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    gap: 20,
-                    marginBottom: 12,
-                    alignItems: 'flex-start',
-                    minHeight: 56,
-                    paddingTop: 4,
-                  }}
-                >
+              {recipe.comments?.length ? (
+                recipe.comments.map((c: any, i: number) => (
                   <div
+                    key={i}
                     style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '50%',
-                      background: '#ddd',
                       display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 13,
-                      color: '#333',
-                      overflow: 'hidden',
-                      flex: '0 0 auto',
+                      gap: 20,
+                      marginBottom: 12,
+                      alignItems: 'flex-start',
+                      minHeight: 56,
+                      paddingTop: 4,
                     }}
                   >
-                    {c.profileImage?.data ? (
-                      <Image
-                        src={`data:${c.profileImage.contentType};base64,${c.profileImage.data}`}
-                        alt={c.username || 'user'}
-                        width={48}
-                        height={48}
-                        style={{
-                          objectFit: 'cover',
-                          borderRadius: 'inherit',
-                        }}
-                      />
-                    ) : (
-                      (c.username || 'U')[0]
-                    )}
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        background: '#ddd',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 13,
+                        color: '#333',
+                        overflow: 'hidden',
+                        flex: '0 0 auto',
+                      }}
+                    >
+                      {c.profileImage?.data ? (
+                        <Image
+                          src={`data:${c.profileImage.contentType};base64,${c.profileImage.data}`}
+                          alt={c.username || 'user'}
+                          width={48}
+                          height={48}
+                          style={{
+                            objectFit: 'cover',
+                            borderRadius: 'inherit',
+                          }}
+                        />
+                      ) : (
+                        (c.username || 'U')[0]
+                      )}
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>
+                        {c.username || 'Unknown'}
+                      </div>
+                      <div style={{ color: '#444', lineHeight: 1.4 }}>
+                        {c.text}
+                      </div>
+                      <div style={{ color: '#999', fontSize: 12 }}>
+                        {c.createdAt
+                          ? new Date(c.createdAt).toLocaleString()
+                          : ''}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>
-                      {c.username || 'Unknown'}
-                    </div>
-                    <div style={{ color: '#444', lineHeight: 1.4 }}>
-                      {c.text}
-                    </div>
-                    <div style={{ color: '#999', fontSize: 12 }}>
-                      {c.createdAt
-                        ? new Date(c.createdAt).toLocaleString()
-                        : ''}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <div style={{ color: '#999' }}>No comments yet.</div>
+              )}
             </div>
           </section>
         </div>
