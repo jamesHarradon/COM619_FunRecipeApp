@@ -34,3 +34,6 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Populating the database:
+In order to add some test data into the data, I have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.

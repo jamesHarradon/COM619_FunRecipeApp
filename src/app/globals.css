@@ -5,11 +5,14 @@
   --foreground: #171717;
   --colour1: #ffffff;
   --hyperLink: #7c7ced;
+  --default-font-color:#000000;
+
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --default-font-color: var(--default-font-color);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -20,6 +23,8 @@
     --foreground: #ededed;
     --colour1: #575757;
     --hyperLink: #7c7ced;
+    --default-font-color: #FFFFFF;
+
   }
 }
 
