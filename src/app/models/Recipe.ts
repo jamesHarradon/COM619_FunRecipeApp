@@ -34,6 +34,7 @@ export interface RecipeDocument extends Document {
   profileImage?: { contentType: string; data: string };
 }
 
+
 const IngredientSchema = new Schema<Ingredient>(
   {
     amount: { type: Number, required: true, default: 1 },

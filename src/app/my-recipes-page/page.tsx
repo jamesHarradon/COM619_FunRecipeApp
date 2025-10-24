@@ -1,22 +1,55 @@
 'use client';
 import Navbar from '../components/Navbar';
-import React, {useState, useMemo } from 'react';
+import React, {useEffect, useState, useMemo } from 'react';
+import { RecipeDocument } from '../models/Recipe';
+import { useParams } from 'next/navigation';
+// import { useSession } from 'next-auth/react
+
 
 export default function DashboardPage() {
-    const [recipes, setRecipes] = useState(testRecipes);
+    // const { username } = useParams();
+    // const [recipes, setRecipes] = useState(testRecipes);
+    // const { data: session, status } = useSession();
+    const [recipes, setRecipes] = useState<RecipeDocument[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+  
 
-    interface Recipe {
-    id: string | number;
-    name: string;
-    image: string;
-    status: string; 
-    }
+     useEffect(() => {
+        const fetchRecipes = async () => {
+            try {
+                const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+                const response = await fetch(`${baseUrl}/api/recipe?author=James%20Harradon`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch recipes');
+                }
+                
+                const data = await response.json();
+                // Logging for debugging
+                // console.log('Raw data:', data);
+                console.log('Data type:', typeof data);
+                console.log('Is array:', Array.isArray(data));
+                console.log('Data length:', data.length);
+                console.log('First item:', data[0]);
+                
+                // Ensure data is always an array
+                const recipesArray = Array.isArray(data) ? data : [data];
+                
+                setRecipes(recipesArray);
+                setIsLoading(false);
+            } catch (error) {
+                console.error('Fetch error:', error);
+                setError(error);
+                setIsLoading(false);
+            }
+        };
+        fetchRecipes();
+    }, 
+    //[username]
+    );
 
-    interface RecipeItemProps {
-        recipe: Recipe;
-        onAction: (id: string | number, action: 'edit' | 'delete' | 'toggle-status') => void;
-    }
 
      const ActionBar = () => (
         <div className="bg-[#D4D4D4] p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 border-b border-gray-300 rounded-t-lg">
@@ -53,67 +86,71 @@ export default function DashboardPage() {
             return recipes;
         }
         return recipes.filter(recipe => 
-            recipe.name.toLowerCase().includes(normalisedSearchTerm)
+            recipe.title.toLowerCase().includes(normalisedSearchTerm)
         );
     }, [recipes, searchTerm]);
 
     const RecipeList = () => {
-        if (filterRecipes.length === 0) {
+        if (!recipes || recipes.length === 0) {
             return (
                 <div className="p-5 text-center text-gray-600">
                     {searchTerm ? 'No recipes found matching your search.' : 'Your recipe list is currently empty.'}
                 </div>
             );
         }
-        return (
-            <ul className="list-none p-0 m-0">
-                {filterRecipes.map(recipe => (
-                    <RecipeItem key={recipe.id} recipe={recipe} onAction={() => {}} />
-                ))}
-            </ul>
-        );
+            return (
+                <ul className="list-none p-0 m-0">
+                    {recipes?.map(recipe => (
+                        <RecipeItem key={recipe.title} recipe={recipe}/>
+                    ))}
+                </ul>
+            );
     }
 
  
 
-    const RecipeItem: React.FC<RecipeItemProps> = React.memo(({recipe, onAction}) => {
-        const isPublic = recipe.status === 'public';
-
+    const RecipeItem: React.FC<{recipe: RecipeDocument}> = React.memo(({ recipe }) => {
+        // const isPublic = recipe.status === 'public';
+        const isPublic = true;
         // Tailwind classes mapped to the original theme colors
         const statusClasses = isPublic 
             ? 'bg-[#F0F0F0] text-[#666] border border-[#CCC] hover:bg-gray-200' 
             : 'bg-[#EAEAEA] text-[#666] border border-[#CCC] hover:bg-gray-300';
 
+        const firstImage = recipe.imagesData?.[0];
+        const recipeImage = `data:${firstImage?.contentType};base64,${firstImage?.data}`
+
         return (
-            <li className="flex items-center p-4 sm:p-5 border-b border-gray-300 last:border-b-0 flex-col sm:flex-row sm:justify-between">
+           // <li className="flex items-center p-4 sm:p-5 border-b border-gray-300 last:border-b-0 flex-col sm:flex-row sm:justify-between">
+            <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
                 {/* Recipe Info */}
                 <div className="flex items-center gap-4 flex-grow w-full sm:w-auto mb-3 sm:mb-0">
                     <img 
-                        src={recipe.image} 
-                        alt={recipe.name} 
-                        className="w-[60px] h-[60px] object-cover rounded-md flex-shrink-0" 
-                        onError={(e) => e.target.src = 'https://placehold.co/60x60/333/fff?text=Food'}
+                        src={recipeImage} 
+                        alt={recipe.title} 
+                        className="w-[100px] h-[100px] object-cover rounded-md flex-shrink-0" 
+                        onError={(e) => e.target.src = '/next.svg'}
                     />
-                    <span className="text-lg font-semibold text-[#333] flex-grow">{recipe.name}</span>
+                    <span className="text-lg font-semibold text-[var(--default-font-color)] flex-grow">{recipe.title}</span>
                 </div>
 
                 {/* Recipe Actions */}
                 <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
                     <button 
-                        className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[#333] bg-[#A9D18E] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
-                        onClick={() => onAction(recipe.id, 'edit')}
+                        className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#A9D18E] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
+                        // onClick={() => onAction(recipe.id, 'edit')}
                     >
                         <Edit className="w-4 h-4 mr-1 sm:mr-2"/> Edit
                     </button>
                     <button 
                         className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-white bg-[#D9534F] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
-                        onClick={() => onAction(recipe.id, 'delete')}
+                        // onClick={() => onAction(recipe.id, 'delete')}
                     >
                         <Trash className="w-4 h-4 mr-1 sm:mr-2"/> Delete
                     </button>
                     <button 
-                        className={`flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98] ${statusClasses}`}
-                        onClick={() => onAction(recipe.id, 'toggle-status')}
+                        className={` flex items-center justify-center min-w-[100px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98] ${statusClasses}`}
+                        // onClick={() => onAction(recipe.id, 'toggle-status')}
                     >
                         {isPublic ? 'Public' : <><Lock className="w-4 h-4 mr-1 sm:mr-1"/> Private</>}
                     </button>
@@ -149,9 +186,3 @@ const testRecipes = [
     { id: 2, name: 'Spaghetti with mussels', image: PLACEHOLDER_IMG_MUSSELS, status: 'private' },
     { id: 3, name: 'Duck Leg Confit', image: PLACEHOLDER_IMG_DUCK, status: 'private' },
 ];
-
-
-
-
-
-
