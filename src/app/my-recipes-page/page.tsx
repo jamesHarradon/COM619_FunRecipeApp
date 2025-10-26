@@ -9,7 +9,7 @@ import { ActionBar } from './actionBar';
 
 
 
-export default function MyRecipesPage() {
+export default function MyRecipes() {
     // const { username } = useParams();
     // const [recipes, setRecipes] = useState(testRecipes);
     // const { data: session, status } = useSession();
@@ -117,7 +117,7 @@ export default function MyRecipesPage() {
                 {/* Recipe Actions */}
                 <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
                     <button 
-                        className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#A9D18E] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
+                        className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#78C047] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
                         // onClick={() => onAction(recipe.id, 'edit')} 
                     >
                         <Edit className="w-4 h-4 mr-1 sm:mr-2"/> Edit
