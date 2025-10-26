@@ -91,7 +91,7 @@ const ProfileDropdown: React.FC = () => {
             style={dropdownItemStyle}
             onMouseEnter={(e) => onHover(e, 'var(--background-elevated)')}
             onMouseLeave={(e) => onHover(e, 'var(--background)')}
-            onClick={() => handleMenuItemClick('/favourites')}
+            onClick={() => handleMenuItemClick('/favourites-page')}
           >
             Favourites
           </button>
