@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import ProfileDropdown from './ProfileDropdown';
 
 const Navbar: React.FC = () => {
   const router = useRouter();
@@ -65,7 +66,8 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Right Side - Profile Placeholder */}
-      <div
+      <ProfileDropdown />
+      {/* <div
         style={{
           width: '48px',
           height: '48px',
@@ -82,7 +84,7 @@ const Navbar: React.FC = () => {
           alt="Avatar preview"
           className="h-12 w-12 rounded-full object-cover"
         />
-      </div>
+      </div> */}
     </nav>
   );
 };

@@ -3,7 +3,7 @@
 :root {
   --background: #FFFFFF;
   --foreground: #171717;
-  --colour1: #ffffff;
+  --alternative-foreground: #ffffff;
   --hyperLink: #7c7ced;
   --default-font-color:#000000;
   --default-field-color: #FFFFFF;
@@ -24,7 +24,7 @@
   :root {
     --background: #333232;
     --foreground: #ededed;
-    --colour1: #575757;
+    --alternative-foreground: #575757;
     --hyperLink: #7c7ced;
     --default-font-color: #FFFFFF;
     --default-field-color: #8D8D8D;
