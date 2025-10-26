@@ -75,7 +75,7 @@ const Navbar: React.FC = () => {
         </button>
       </div>
 
-      {/* Right Side - Profile / Auth Avatar */}
+      {/* Right Side - Profile Placeholder */}
       <div
         style={{
           position: 'relative',
