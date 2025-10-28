@@ -1,4 +1,27 @@
+'use client';
+import { signIn } from 'next-auth/react';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+
 export default function LoginPage() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const result = await signIn('credentials', {
+      redirect: false,
+      username,
+      password,
+    });
+
+    if (result.error) {
+      toast.error('Login failed');
+    } else {
+      window.location.href = '/recipes';
+    }
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--background)] text-[var(--foreground)]">
       <div className="w-full max-w-sm rounded-xl shadow-xl p-10 bg-[var(--colour1)]">
@@ -7,7 +30,7 @@ export default function LoginPage() {
             FunRecipe
           </h1>
 
-          <form className="w-full space-y-4">
+          <form className="w-full space-y-4" onSubmit={handleSubmit}>
             <div>
               <input
                 type="text"
@@ -15,6 +38,7 @@ export default function LoginPage() {
                 required
                 className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="Username"
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
 
@@ -25,6 +49,7 @@ export default function LoginPage() {
                 required
                 className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="Password"
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
 

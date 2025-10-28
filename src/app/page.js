@@ -1,7 +1,10 @@
+'use client';
 import Navbar from './components/Navbar';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
+  const router = useRouter();
   return (
     <div className="h-screen flex flex-col">
       <Navbar />
@@ -20,8 +23,8 @@ export default function DashboardPage() {
             </h1>
 
             <div>
-              <a
-                href="#"
+              <button
+                onClick={() => router.push('/login')}
                 className="inline-flex items-center gap-3 rounded bg-green-600 px-5 py-3 text-white font-medium shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 transition"
               >
                 Find out more
@@ -38,7 +41,7 @@ export default function DashboardPage() {
                     clipRule="evenodd"
                   />
                 </svg>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -47,6 +50,7 @@ export default function DashboardPage() {
             <Image
               src="/images/pizza.jpg"
               alt="Sliced pizza on a board"
+              sizes="(max-width: 768px) 100vw, 50vw"
               fill
               className="object-cover object-center"
               priority

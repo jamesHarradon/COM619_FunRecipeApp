@@ -3,16 +3,28 @@
 // TailwindCSS required. Replace the avatar src with /public/avatar.jpg you add to your project.
 'use client';
 import Navbar from '../components/Navbar';
-
-import { useState } from 'react';
+import { useUserData } from '../hooks/useUserData';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { signOut } from 'next-auth/react';
+import toast from 'react-hot-toast';
 
 export default function ProfilePage() {
-  const [username, setUsername] = useState('Mark Zuckerberg');
+  const router = useRouter();
+
+  const { userData } = useUserData();
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [theme, setTheme] = useState('light');
   const [units, setUnits] = useState('metric');
-  const [avatarUrl, setAvatarUrl] = useState('/images/avatar.jpg'); // add this to /public
+
+  // Update username when userData is loaded
+  useEffect(() => {
+    if (userData?.username) {
+      setUsername(userData.username);
+    }
+  }, [userData]);
 
   const onUpload = (e) => {
     const file = e.target.files?.[0];
@@ -68,7 +80,7 @@ export default function ProfilePage() {
               {/* Avatar + Upload */}
               <div className="mt-8 flex items-center gap-4">
                 <img
-                  src={avatarUrl}
+                  src={userData?.imageUrl || '/default-avatar.png'}
                   alt="Avatar preview"
                   className="h-16 w-16 rounded-full object-cover border border-gray-200"
                 />
@@ -181,6 +193,18 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   className="inline-flex items-center gap-2 rounded-md bg-red-600 px-5 py-2.5 text-white font-medium shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600"
+                  onClick={async () => {
+                    try {
+                      await signOut({
+                        callbackUrl: '/', // Redirect to home page after sign out
+                        redirect: true,
+                      });
+                      toast.success('Logged out successfully');
+                    } catch (error) {
+                      toast.error('Error logging out');
+                      console.error('Sign out error:', error);
+                    }
+                  }}
                 >
                   Sign Out
                   <svg

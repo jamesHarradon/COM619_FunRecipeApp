@@ -2,9 +2,13 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useUserData } from '../hooks/useUserData';
+import { useSession } from 'next-auth/react';
 
 const Navbar: React.FC = () => {
+  const { data: session, status } = useSession();
   const router = useRouter();
+  const { userData } = useUserData();
 
   return (
     <nav
@@ -64,18 +68,17 @@ const Navbar: React.FC = () => {
           width: '48px',
           height: '48px',
           borderRadius: '50%',
-          backgroundColor: '#777',
           cursor: 'pointer',
         }}
-        onClick={() => {
-          // Future dropdown menu handler
-        }}
       >
-        <img
-          src="/images/avatar.jpg"
-          alt="Avatar preview"
-          className="h-12 w-12 rounded-full object-cover"
-        />
+        {status == 'authenticated' ? (
+          <img
+            src={(userData as any)?.imageUrl || '/default-avatar.png'}
+            onClick={() => router.push('/account')}
+            alt="User avatar"
+            className="h-12 w-12 rounded-full object-cover"
+          />
+        ) : null}
       </div>
     </nav>
   );
