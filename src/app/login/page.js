@@ -1,9 +1,11 @@
 'use client';
 import { signIn } from 'next-auth/react';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -77,6 +79,7 @@ export default function LoginPage() {
           <a
             href="#"
             className="flex items-center text-sm text-[var(--foreground)] hover:text-gray-900 transition mt-4"
+            onClick={() => router.push('/')}
           >
             Continue as Guest
             <span className="ml-1 text-lg leading-none">&rarr;</span>

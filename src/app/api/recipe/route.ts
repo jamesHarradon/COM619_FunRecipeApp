@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import mongoose from 'mongoose';
 import { connectToDatabase } from '../../lib/mongoose';
-import { Recipe } from '../../models/Recipe';
-import { User } from '../../models/User';
+import { Recipe, RecipeDocument } from '../../models/Recipe';
+import { User, UserDocument } from '../../models/User';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/route';
 
 /**
  * Support GET Parameters
@@ -14,21 +15,31 @@ import { User } from '../../models/User';
  */
 
 export async function GET(req: Request) {
+  // Connect to the database
   await connectToDatabase();
 
+  // Set the parameters from the API call
   const url = new URL(req.url);
   const id = url.searchParams.get('id');
+  const username = url.searchParams.get('username');
   const search = url.searchParams.get('search');
   const author = url.searchParams.get('author');
   const difficulty = url.searchParams.get('difficulty');
+  const minCost = Number(url.searchParams.get('min_cost'));
+  const maxCost = Number(url.searchParams.get('max_cost'));
+  const minTime = Number(url.searchParams.get('min_time'));
+  const maxTime = Number(url.searchParams.get('max_time'));
   const sortBy = url.searchParams.get('sortBy') || 'createdAt';
   const order = (url.searchParams.get('order') || 'desc').toLowerCase();
 
+  // ---------- SINGLE RECIPE ----------
   if (id) {
+    // If ID is provided, return only that recipe
     const recipe = (await Recipe.findById(id).lean()) as any;
     if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
+    // collect usernames to fetch images - this includes the recipe author and comments by other users
     const usernamesSet = new Set<string>();
     if (recipe.authorUsername) usernamesSet.add(recipe.authorUsername);
     if (recipe.comments)
@@ -36,6 +47,7 @@ export async function GET(req: Request) {
         if (c.username) usernamesSet.add(c.username);
       });
 
+    // Use the collected usernames to get the users
     let usersByUsername: Record<string, any> = {};
     if (usernamesSet.size) {
       const users = await User.find({
@@ -47,10 +59,9 @@ export async function GET(req: Request) {
       }, {});
     }
 
-    const copy: any = { ...recipe };
-
-    if (Array.isArray(copy.imagesData)) {
-      copy.imagesData = copy.imagesData
+    // Get the image data
+    if (Array.isArray(recipe.imagesData)) {
+      recipe.imagesData = recipe.imagesData
         .map((img: any) =>
           img && img.data
             ? {
@@ -62,19 +73,21 @@ export async function GET(req: Request) {
         .filter(Boolean);
     }
 
-    if (copy.authorUsername && usersByUsername[copy.authorUsername]) {
-      const authorUser = usersByUsername[copy.authorUsername];
-      copy.authorName = authorUser.username;
+    // Get recipe profile picture
+    if (recipe.authorUsername && usersByUsername[recipe.authorUsername]) {
+      const authorUser = usersByUsername[recipe.authorUsername];
+      recipe.authorName = authorUser.username;
       if (authorUser.profileImage) {
-        copy.profileImage = {
+        recipe.profileImage = {
           contentType: authorUser.profileImage.contentType,
           data: authorUser.profileImage.data.toString('base64'),
         };
       }
     }
 
-    if (copy.comments) {
-      copy.comments = copy.comments.map((c: any) => {
+    // Get comments profile picutre
+    if (recipe.comments) {
+      recipe.comments = recipe.comments.map((c: any) => {
         const cc = { ...c };
         const u = usersByUsername[cc.username];
         if (u?.profileImage)
@@ -86,9 +99,22 @@ export async function GET(req: Request) {
       });
     }
 
-    return NextResponse.json(copy);
+    // Get if this recipe was liked / favourited by the current logged in user
+    if (username) {
+      const user = await User.findOne({ username }).lean();
+      const userTyped = user as unknown as { likes?: any[]; favorites?: any[] };
+      recipe.likedByUser = !!userTyped?.likes?.some(
+        (rid: any) => rid.toString() === id,
+      );
+      recipe.favouritedByUser = !!userTyped?.favorites?.some(
+        (rid: any) => rid.toString() === id,
+      );
+    }
+
+    return NextResponse.json(recipe);
   }
 
+  // ---------- RECIPE LIST ----------
   const filter: any = {};
   if (search) {
     filter.$or = [
@@ -98,6 +124,24 @@ export async function GET(req: Request) {
   }
   if (difficulty) filter.difficulty = difficulty;
   if (author) filter.authorUsername = author;
+
+  const minCostNum = minCost && !isNaN(minCost) ? minCost : undefined;
+  const maxCostNum = maxCost && !isNaN(maxCost) ? maxCost : undefined;
+  if (minCostNum !== undefined || maxCostNum !== undefined) {
+    filter.estimatedIngredientCost = {};
+    if (minCostNum !== undefined)
+      filter.estimatedIngredientCost.$gte = minCostNum;
+    if (maxCostNum !== undefined)
+      filter.estimatedIngredientCost.$lte = maxCostNum;
+  }
+
+  const minTimeNum = minTime && !isNaN(minTime) ? minTime : undefined;
+  const maxTimeNum = maxTime && !isNaN(maxTime) ? maxTime : undefined;
+  if (minTimeNum !== undefined || maxTimeNum !== undefined) {
+    filter.timeEstimate = {};
+    if (minTimeNum !== undefined) filter.timeEstimate.$gte = minTimeNum;
+    if (maxTimeNum !== undefined) filter.timeEstimate.$lte = maxTimeNum;
+  }
 
   const allowed = [
     'title',
@@ -113,6 +157,23 @@ export async function GET(req: Request) {
     : { createdAt: -1 };
 
   const recipes = await Recipe.find(filter).sort(sort).lean();
+
+  // Preload user likes/favorites only once if username given
+  let likedIds: Set<string> = new Set();
+  let favouritedIds: Set<string> = new Set();
+  if (username) {
+    const user = await User.findOne(
+      { username },
+      { likes: 1, favorites: 1 },
+    ).lean();
+    const userTyped = user as unknown as { likes?: any[]; favorites?: any[] };
+    if (userTyped?.likes)
+      likedIds = new Set(userTyped.likes.map((r: any) => r.toString()));
+    if (userTyped?.favorites)
+      favouritedIds = new Set(
+        userTyped.favorites.map((r: any) => r.toString()),
+      );
+  }
 
   const usernamesSet = new Set<string>();
   recipes.forEach((r) => {
@@ -174,52 +235,190 @@ export async function GET(req: Request) {
       });
     }
 
+    // ✅ Add like/favourite flags per recipe (if username provided)
+    copy.likedByUser = likedIds.has(String(r._id));
+    copy.favouritedByUser = favouritedIds.has(String(r._id));
+
     return copy;
   });
 
   return NextResponse.json(out);
 }
 
+/**
+ * CREATE a recipe - must be signed in
+ */
 export async function POST(req: Request) {
   try {
     await connectToDatabase();
+
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
+
     const data = await req.json();
-    const created = await Recipe.create(data);
+    const username = (session.user as any).username;
+    if (!username)
+      return NextResponse.json({ error: 'Missing username' }, { status: 400 });
+
+    const created = await Recipe.create({ ...data, authorUsername: username });
     return NextResponse.json(created, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 400 });
   }
 }
 
+/**
+ * UPDATE a recipe - must be signed in and owner
+ */
 export async function PUT(req: Request) {
   try {
     await connectToDatabase();
+
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user)
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+
+    const username = (session.user as any).username;
     const url = new URL(req.url);
     const id = url.searchParams.get('id');
     if (!id)
       return NextResponse.json({ error: 'Missing id param' }, { status: 400 });
-    const data = await req.json();
-    const updated = await Recipe.findByIdAndUpdate(id, data, {
-      new: true,
-    }).lean();
-    if (!updated)
+
+    const recipe = await Recipe.findById(id);
+    if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    const data = await req.json();
+
+    // Commenting allowed from any logged in user
+    if (data.action === 'comment') {
+      if (!data.text || !data.username) {
+        return NextResponse.json(
+          { error: 'Missing comment data' },
+          { status: 400 },
+        );
+      }
+
+      const comment = {
+        username: data.username,
+        text: data.text.trim(),
+        createdAt: new Date(),
+      };
+
+      recipe.comments = recipe.comments || [];
+      recipe.comments.push(comment);
+      await recipe.save();
+    }
+    // Otherwise only author can update
+    else if (recipe.authorUsername !== username) {
+      return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+    } else {
+      delete data.authorUsername;
+
+      // Convert base64 image data
+      if (data.imagesData?.length) {
+        data.imagesData = data.imagesData.map((img: any) => {
+          if (typeof img.data === 'string' && img.data.startsWith('data:')) {
+            const base64 = img.data.split(',')[1];
+            return {
+              contentType: img.contentType,
+              data: Buffer.from(base64, 'base64'),
+            };
+          }
+          return img;
+        });
+      }
+
+      Object.assign(recipe, data);
+      await recipe.save();
+    }
+
+    // Populate author + comment profile images
+    const usernamesSet = new Set<string>();
+    if (recipe.authorUsername) usernamesSet.add(recipe.authorUsername);
+    if (recipe.comments)
+      recipe.comments.forEach((c: { username: string }) =>
+        usernamesSet.add(c.username),
+      );
+
+    const users = await User.find({
+      username: { $in: Array.from(usernamesSet) },
+    }).lean();
+    const usersByUsername = Object.fromEntries(
+      users.map((u) => [u.username, u]),
+    );
+
+    const updated = recipe.toObject();
+
+    // Convert Buffers to base64
+    if (updated.imagesData?.length) {
+      updated.imagesData = updated.imagesData.map((img: any) => ({
+        contentType: img.contentType,
+        data: img.data.toString('base64'),
+      }));
+    }
+
+    // Attach profile images
+    if (updated.authorUsername && usersByUsername[updated.authorUsername]) {
+      const u = usersByUsername[updated.authorUsername];
+      if (u.profileImage) {
+        updated.profileImage = {
+          contentType: u.profileImage.contentType,
+          data: u.profileImage.data.toString('base64'),
+        };
+      }
+    }
+
+    if (updated.comments?.length) {
+      updated.comments = updated.comments.map((c: any) => {
+        const u = usersByUsername[c.username];
+        if (u?.profileImage) {
+          c.profileImage = {
+            contentType: u.profileImage.contentType,
+            data: u.profileImage.data.toString('base64'),
+          };
+        }
+        return c;
+      });
+    }
+
     return NextResponse.json(updated);
   } catch (err: any) {
+    console.error('PUT error:', err);
     return NextResponse.json({ error: err.message }, { status: 400 });
   }
 }
 
+/**
+ * DELETE a recipe - must be signed in and owner
+ */
 export async function DELETE(req: Request) {
   try {
     await connectToDatabase();
+
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user)
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+
+    const username = (session.user as any).username;
     const url = new URL(req.url);
     const id = url.searchParams.get('id');
     if (!id)
       return NextResponse.json({ error: 'Missing id param' }, { status: 400 });
-    const deleted = await Recipe.findByIdAndDelete(id).lean();
-    if (!deleted)
+
+    const recipe = await Recipe.findById(id);
+    if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    if (recipe.authorUsername !== username)
+      return NextResponse.json(
+        { error: 'You are not authorized to delete this recipe' },
+        { status: 403 },
+      );
+
+    await Recipe.findByIdAndDelete(id);
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 400 });
@@ -232,6 +431,8 @@ export async function DELETE(req: Request) {
  *  - id: recipe ID
  *  - username: user performing the action
  *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite']
+ *
+ * Implementation uses atomic update operators to avoid VersionError when spam-clicking.
  */
 export async function PATCH(req: Request) {
   await connectToDatabase();
@@ -248,63 +449,91 @@ export async function PATCH(req: Request) {
     );
   }
 
+  // Ensure user exists
   const user = await User.findOne({ username });
   if (!user) {
     return NextResponse.json({ error: 'User not found' }, { status: 404 });
   }
 
+  // Ensure recipe exists
   const recipe = await Recipe.findById(id);
   if (!recipe) {
     return NextResponse.json({ error: 'Recipe not found' }, { status: 404 });
   }
 
-  const isLiked = user.likes.includes(id);
-  const isFavourited = user.favorites.includes(id);
-
-  // ------------------------
-  // Handle actions
-  // ------------------------
-  switch (action) {
-    case 'like':
-      if (!isLiked) {
-        user.likes.push(id);
-        recipe.likes = (recipe.likes || 0) + 1;
-      }
-      break;
-
-    case 'unlike':
-      if (isLiked) {
-        user.likes = user.likes.filter(
-          (rid: { toString: () => string }) => rid.toString() !== id,
+  try {
+    // Use atomic updates to avoid VersionError when multiple concurrent updates happen
+    switch (action) {
+      case 'like': {
+        // add to user.likes if not present, and increment recipe.likes only if added
+        const userUpdate = await User.updateOne(
+          { _id: user._id, likes: { $ne: id } },
+          { $addToSet: { likes: id } },
         );
-        recipe.likes = Math.max(0, (recipe.likes || 0) - 1);
-      }
-      break;
 
-    case 'favourite':
-      if (!isFavourited) {
-        user.favorites.push(id);
+        if (userUpdate.matchedCount || userUpdate.modifiedCount) {
+          // Only increment if we actually added
+          await Recipe.updateOne({ _id: id }, { $inc: { likes: 1 } });
+        }
+        break;
       }
-      break;
 
-    case 'unfavourite':
-      if (isFavourited) {
-        user.favorites = user.favorites.filter(
-          (rid: { toString: () => string }) => rid.toString() !== id,
+      case 'unlike': {
+        // remove from user.likes if present, and decrement recipe.likes only if removed
+        const userUpdate = await User.updateOne(
+          { _id: user._id, likes: id },
+          { $pull: { likes: id } },
         );
-      }
-      break;
 
-    default:
-      return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+        if (userUpdate.matchedCount || userUpdate.modifiedCount) {
+          // decrement but ensure non-negative on next read (we don't rely on DB to clamp)
+          await Recipe.updateOne({ _id: id }, { $inc: { likes: -1 } });
+        }
+        break;
+      }
+
+      case 'favourite': {
+        await User.updateOne(
+          { _id: user._id },
+          { $addToSet: { favorites: id } },
+        );
+        break;
+      }
+
+      case 'unfavourite': {
+        await User.updateOne({ _id: user._id }, { $pull: { favorites: id } });
+        break;
+      }
+
+      default:
+        return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    }
+
+    // After updates, reload user and recipe to return fresh state
+    const freshUser = await User.findById(user._id).lean<UserDocument | null>();
+    const freshRecipe = await Recipe.findById(id).lean<RecipeDocument | null>();
+
+    // Ensure likes never negative
+    if (freshRecipe && freshRecipe.likes && freshRecipe.likes < 0) {
+      await Recipe.findByIdAndUpdate(id, { likes: 0 });
+      if (freshRecipe) freshRecipe.likes = 0;
+    }
+
+    return NextResponse.json({
+      ...(freshRecipe || {}),
+      likedByUser: !!(
+        freshUser &&
+        freshUser.likes &&
+        freshUser.likes.find((rid: any) => rid.toString() === id)
+      ),
+      favouritedByUser: !!(
+        freshUser &&
+        freshUser.favorites &&
+        freshUser.favorites.find((rid: any) => rid.toString() === id)
+      ),
+    });
+  } catch (err: any) {
+    console.error('PATCH recipe error:', err);
+    return NextResponse.json({ error: err.message }, { status: 500 });
   }
-
-  await user.save();
-  await recipe.save();
-
-  return NextResponse.json({
-    ...recipe.toObject(),
-    likedByUser: user.likes.includes(id),
-    favouritedByUser: user.favorites.includes(id),
-  });
 }

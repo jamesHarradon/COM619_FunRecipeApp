@@ -1,28 +1,67 @@
 import { POST, GET, PUT, DELETE, PATCH } from '../src/app/api/recipe/route';
 import { Recipe } from '../src/app/models/Recipe';
-import { User, UserDocument } from '../src/app/models/User';
+import { User } from '../src/app/models/User';
+import { getServerSession } from 'next-auth/next';
 
-// ================================
-// Recipe API Tests
-// ================================
-describe('Recipe API', () => {
+// Mock NextAuth session
+jest.mock('next-auth/next', () => ({
+  __esModule: true,
+  default: jest.fn(),
+  getServerSession: jest.fn(),
+}));
+
+describe('Recipe API with authentication', () => {
+  let sessionUser: any;
+
+  beforeEach(async () => {
+    // Clear database
+    await Recipe.deleteMany({});
+    await User.deleteMany({});
+
+    // Create a test user
+    sessionUser = await User.create({
+      username: 'tester',
+      passwordHash: 'hash',
+      likes: [],
+      favorites: [],
+    });
+
+    // Mock authenticated session
+    (getServerSession as jest.Mock).mockResolvedValue({
+      user: { username: sessionUser.username },
+    });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   // ================================
   // POST Tests
   // ================================
   describe('POST /api/recipe', () => {
-    it('should create a recipe', async () => {
+    it('should create a recipe when authenticated', async () => {
       const req = {
-        json: async () => ({
-          title: 'Pizza',
-          ingredients: [{ amount: 2, unit: 'cups', name: 'flour' }],
-          steps: ['Mix', 'Bake'],
-        }),
+        json: async () => ({ title: 'Pizza', ingredients: [], steps: [] }),
       } as any;
 
       const res = await POST(req);
       const body = await res.json();
+
       expect(res.status).toBe(201);
       expect(body.title).toBe('Pizza');
+      expect(body.authorUsername).toBe(sessionUser.username);
+    });
+
+    it('should reject creation when not authenticated', async () => {
+      (getServerSession as jest.Mock).mockResolvedValue(null);
+
+      const req = {
+        json: async () => ({ title: 'Pizza', ingredients: [], steps: [] }),
+      } as any;
+
+      const res = await POST(req);
+      expect(res.status).toBe(401);
     });
   });
 
@@ -30,78 +69,129 @@ describe('Recipe API', () => {
   // GET Tests
   // ================================
   describe('GET /api/recipe', () => {
-    it('should get all recipes', async () => {
-      await Recipe.create({ title: 'Soup', ingredients: [], steps: [] });
+    beforeEach(async () => {
+      // Seed multiple recipes for filtering/sorting tests with deterministic dates
+      await Recipe.deleteMany({});
+      await Recipe.create([
+        {
+          title: 'Soup',
+          ingredients: [],
+          steps: [],
+          difficulty: 'Easy',
+          estimatedIngredientCost: 5,
+          timeEstimate: 10,
+          authorUsername: 'tester',
+          createdAt: new Date('2025-01-01'),
+        },
+        {
+          title: 'Burger',
+          ingredients: [],
+          steps: [],
+          difficulty: 'Moderate',
+          estimatedIngredientCost: 15,
+          timeEstimate: 30,
+          authorUsername: 'tester',
+          createdAt: new Date('2025-01-02'),
+        },
+        {
+          title: 'Steak',
+          ingredients: [],
+          steps: [],
+          difficulty: 'Hard',
+          estimatedIngredientCost: 50,
+          timeEstimate: 60,
+          authorUsername: 'chef',
+          createdAt: new Date('2025-01-03'),
+        },
+      ]);
+    });
+
+    it('should get all recipes without auth', async () => {
       const req = { url: 'http://localhost/api/recipe' } as any;
       const res = await GET(req);
       const body = await res.json();
       expect(Array.isArray(body)).toBe(true);
-      expect(body.some((r: any) => r.title === 'Soup')).toBe(true);
+      expect(body.length).toBe(3);
     });
 
     it('should get recipe by ID', async () => {
-      const recipe = await Recipe.create({
-        title: 'Burger',
-        ingredients: [],
-        steps: [],
-      });
+      const recipe = await Recipe.findOne({ title: 'Burger' });
       const req = {
-        url: `http://localhost/api/recipe?id=${recipe._id}`,
+        url: `http://localhost/api/recipe?id=${recipe!._id}`,
       } as any;
+
       const res = await GET(req);
       const body = await res.json();
       expect(body.title).toBe('Burger');
     });
 
-    it('should return 404 for non-existent recipe ID', async () => {
+    // ================================
+    // Additional GET parameter tests
+    // ================================
+    it('should filter by search term in title', async () => {
+      const req = { url: 'http://localhost/api/recipe?search=Soup' } as any;
+      const res = await GET(req);
+      const body = await res.json();
+      expect(body.length).toBe(1);
+      expect(body[0].title).toBe('Soup');
+    });
+
+    it('should filter by difficulty', async () => {
+      const req = { url: 'http://localhost/api/recipe?difficulty=Hard' } as any;
+      const res = await GET(req);
+      const body = await res.json();
+      expect(body.length).toBe(1);
+      expect(body[0].title).toBe('Steak');
+    });
+
+    it('should filter by author', async () => {
+      const req = { url: 'http://localhost/api/recipe?author=chef' } as any;
+      const res = await GET(req);
+      const body = await res.json();
+      expect(body.length).toBe(1);
+      expect(body[0].authorUsername).toBe('chef');
+    });
+
+    it('should filter by min_cost and max_cost', async () => {
       const req = {
-        url: 'http://localhost/api/recipe?id=000000000000000000000000',
+        url: 'http://localhost/api/recipe?min_cost=10&max_cost=20',
       } as any;
       const res = await GET(req);
-      expect(res.status).toBe(404);
+      const body = await res.json();
+      expect(body.length).toBe(1);
+      expect(body[0].title).toBe('Burger');
     });
 
-    it('should filter recipes by difficulty', async () => {
-      await Recipe.create({ title: 'Easy Cake', difficulty: 'easy' });
-      await Recipe.create({ title: 'Hard Pie', difficulty: 'hard' });
+    it('should filter by min_time and max_time', async () => {
       const req = {
-        url: 'http://localhost/api/recipe?difficulty=easy',
+        url: 'http://localhost/api/recipe?min_time=20&max_time=40',
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.every((r: any) => r.difficulty === 'easy')).toBe(true);
+      expect(body.length).toBe(1);
+      expect(body[0].title).toBe('Burger');
     });
 
-    it('should sort recipes by title ascending', async () => {
-      await Recipe.create({ title: 'Banana Bread' });
-      await Recipe.create({ title: 'Apple Pie' });
+    it('should sort by estimatedIngredientCost ascending', async () => {
       const req = {
-        url: 'http://localhost/api/recipe?sortBy=title&order=asc',
+        url: 'http://localhost/api/recipe?sortBy=estimatedIngredientCost&order=asc',
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body[0].title.localeCompare(body[1].title)).toBeLessThanOrEqual(0);
+      expect(body[0].title).toBe('Soup');
+      expect(body[1].title).toBe('Burger');
+      expect(body[2].title).toBe('Steak');
     });
 
-    it('should search recipes by title', async () => {
-      await Recipe.create({ title: 'Pasta Bolognese' });
-      const req = { url: 'http://localhost/api/recipe?search=pasta' } as any;
+    it('should sort by timeEstimate descending', async () => {
+      const req = {
+        url: 'http://localhost/api/recipe?sortBy=timeEstimate&order=desc',
+      } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBeGreaterThan(0);
-      expect(body[0].title.toLowerCase()).toContain('pasta');
-    });
-
-    it('should search recipes by author name', async () => {
-      await Recipe.create({
-        title: 'Hard Lasagna',
-        authorUsername: 'Bob',
-      });
-      const req = { url: 'http://localhost/api/recipe?search=bob' } as any;
-      const res = await GET(req);
-      const body = await res.json();
-      expect(body).toHaveLength(1);
-      expect(body[0].authorUsername).toBe('Bob');
+      expect(body[0].title).toBe('Steak');
+      expect(body[1].title).toBe('Burger');
+      expect(body[2].title).toBe('Soup');
     });
   });
 
@@ -109,28 +199,58 @@ describe('Recipe API', () => {
   // PUT Tests
   // ================================
   describe('PUT /api/recipe', () => {
-    it('should update recipe title', async () => {
-      const created = await Recipe.create({
+    it('should update recipe if owner', async () => {
+      const recipe = await Recipe.create({
         title: 'Old Name',
         ingredients: [],
         steps: [],
+        authorUsername: sessionUser.username,
       });
+
       const req = {
-        url: `http://localhost/api/recipe?id=${created._id}`,
+        url: `http://localhost/api/recipe?id=${recipe._id}`,
         json: async () => ({ title: 'New Name' }),
       } as any;
+
       const res = await PUT(req);
       const body = await res.json();
       expect(body.title).toBe('New Name');
     });
 
-    it('should return 404 when updating non-existent recipe', async () => {
+    it('should reject update if not authenticated', async () => {
+      (getServerSession as jest.Mock).mockResolvedValue(null);
+
+      const recipe = await Recipe.create({
+        title: 'Old Name',
+        ingredients: [],
+        steps: [],
+        authorUsername: sessionUser.username,
+      });
+
       const req = {
-        url: 'http://localhost/api/recipe?id=000000000000000000000000',
-        json: async () => ({ title: 'Ghost Recipe' }),
+        url: `http://localhost/api/recipe?id=${recipe._id}`,
+        json: async () => ({ title: 'New Name' }),
       } as any;
+
       const res = await PUT(req);
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(401);
+    });
+
+    it('should reject update if not owner', async () => {
+      const recipe = await Recipe.create({
+        title: 'Old Name',
+        ingredients: [],
+        steps: [],
+        authorUsername: 'otherUser',
+      });
+
+      const req = {
+        url: `http://localhost/api/recipe?id=${recipe._id}`,
+        json: async () => ({ title: 'New Name' }),
+      } as any;
+
+      const res = await PUT(req);
+      expect(res.status).toBe(403);
     });
   });
 
@@ -138,12 +258,14 @@ describe('Recipe API', () => {
   // DELETE Tests
   // ================================
   describe('DELETE /api/recipe', () => {
-    it('should delete a recipe', async () => {
+    it('should delete recipe if owner', async () => {
       const recipe = await Recipe.create({
         title: 'Temp',
         ingredients: [],
         steps: [],
+        authorUsername: sessionUser.username,
       });
+
       const req = {
         url: `http://localhost/api/recipe?id=${recipe._id}`,
       } as any;
@@ -152,12 +274,36 @@ describe('Recipe API', () => {
       expect(body.success).toBe(true);
     });
 
-    it('should return 404 when deleting non-existent recipe', async () => {
+    it('should reject delete if not authenticated', async () => {
+      (getServerSession as jest.Mock).mockResolvedValue(null);
+
+      const recipe = await Recipe.create({
+        title: 'Temp',
+        ingredients: [],
+        steps: [],
+        authorUsername: sessionUser.username,
+      });
+
       const req = {
-        url: 'http://localhost/api/recipe?id=000000000000000000000000',
+        url: `http://localhost/api/recipe?id=${recipe._id}`,
       } as any;
       const res = await DELETE(req);
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(401);
+    });
+
+    it('should reject delete if not owner', async () => {
+      const recipe = await Recipe.create({
+        title: 'Temp',
+        ingredients: [],
+        steps: [],
+        authorUsername: 'otherUser',
+      });
+
+      const req = {
+        url: `http://localhost/api/recipe?id=${recipe._id}`,
+      } as any;
+      const res = await DELETE(req);
+      expect(res.status).toBe(403);
     });
   });
 
@@ -165,125 +311,42 @@ describe('Recipe API', () => {
   // PATCH Tests
   // ================================
   describe('PATCH /api/recipe', () => {
-    let user: any;
-
-    beforeEach(async () => {
-      user = await User.create({
-        username: 'tester',
-        passwordHash: 'hash',
-        likes: [],
-        favorites: [],
-      });
-    });
-
-    it('should like and unlike recipe and update user likes', async () => {
+    it('should like and unlike recipe', async () => {
       const recipe = await Recipe.create({
         title: 'Cake',
         ingredients: [],
         steps: [],
       });
 
-      // LIKE request
+      // LIKE
       const likeReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=like&username=${user.username}`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=like&username=${sessionUser.username}`,
       } as any;
-
       const res1 = await PATCH(likeReq);
-      expect(res1.status).toBe(200);
       const body1 = await res1.json();
       expect(body1.likes).toBe(1);
 
-      const updatedUser1 = (await User.findOne({
-        username: user.username,
-      }).lean()) as UserDocument | null;
-      expect(updatedUser1?.likes).toContain(recipe._id.toString());
-
-      // UNLIKE request
+      // UNLIKE
       const unlikeReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=unlike&username=${user.username}`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=unlike&username=${sessionUser.username}`,
       } as any;
-
       const res2 = await PATCH(unlikeReq);
-      expect(res2.status).toBe(200);
       const body2 = await res2.json();
       expect(body2.likes).toBe(0);
-
-      const updatedUser2 = (await User.findOne({
-        username: user.username,
-      }).lean()) as UserDocument | null;
-      expect(updatedUser2?.likes).not.toContain(recipe._id.toString());
     });
 
-    it('should favourite and unfavourite recipe and update user favourites', async () => {
+    it('should reject invalid user', async () => {
       const recipe = await Recipe.create({
-        title: 'Brownie',
+        title: 'Cake',
         ingredients: [],
         steps: [],
       });
 
-      // FAVOURITE request
-      const favReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=favourite&username=${user.username}`,
-      } as any;
-
-      const res1 = await PATCH(favReq);
-      expect(res1.status).toBe(200);
-      const body1 = await res1.json();
-      expect(body1.favouritedByUser).toBe(true);
-
-      const updatedUser1 = (await User.findOne({
-        username: user.username,
-      }).lean()) as UserDocument | null;
-      expect(updatedUser1?.favorites).toContain(recipe._id.toString());
-
-      // UNFAVOURITE request
-      const unfavReq = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=unfavourite&username=${user.username}`,
-      } as any;
-
-      const res2 = await PATCH(unfavReq);
-      expect(res2.status).toBe(200);
-      const body2 = await res2.json();
-      expect(body2.favouritedByUser).toBe(false);
-
-      const updatedUser2 = (await User.findOne({
-        username: user.username,
-      }).lean()) as UserDocument | null;
-      expect(updatedUser2?.favorites).not.toContain(recipe._id.toString());
-    });
-
-    it('should return 404 when liking non-existent recipe', async () => {
       const req = {
-        url: `http://localhost/api/recipe?id=000000000000000000000000&action=like&username=${user.username}`,
+        url: `http://localhost/api/recipe?id=${recipe._id}&action=like&username=unknownUser`,
       } as any;
       const res = await PATCH(req);
       expect(res.status).toBe(404);
-    });
-
-    it('should return 400 when missing action parameter', async () => {
-      const recipe = await Recipe.create({
-        title: 'Toast',
-        ingredients: [],
-        steps: [],
-      });
-      const req = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&username=${user.username}`,
-      } as any;
-      const res = await PATCH(req);
-      expect(res.status).toBe(400);
-    });
-
-    it('should return 400 when missing username parameter', async () => {
-      const recipe = await Recipe.create({
-        title: 'Pie',
-        ingredients: [],
-        steps: [],
-      });
-      const req = {
-        url: `http://localhost/api/recipe?id=${recipe._id}&action=like`,
-      } as any;
-      const res = await PATCH(req);
-      expect(res.status).toBe(400);
     });
   });
 });

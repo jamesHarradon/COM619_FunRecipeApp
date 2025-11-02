@@ -1,10 +1,21 @@
-import NextAuth from 'next-auth';
+import NextAuth, { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { connectToDatabase } from '../../../lib/mongoose';
 import { User } from '../../../models/User';
 import bcrypt from 'bcryptjs';
 
-const handler = NextAuth({
+declare module 'next-auth' {
+  interface Session {
+    user: {
+      username?: string;
+      image?: string | null;
+      theme?: string;
+      preferredUnits?: string;
+    };
+  }
+}
+
+export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'Credentials',
@@ -22,14 +33,12 @@ const handler = NextAuth({
           }).lean()) as any;
           if (!user) return null;
 
-          // Verify password
           const isValidPassword = await bcrypt.compare(
             credentials.password,
             user.passwordHash,
           );
           if (!isValidPassword) return null;
 
-          // Return user in NextAuth format
           return {
             id: user._id.toString(),
             username: user.username,
@@ -63,6 +72,8 @@ const handler = NextAuth({
   },
   secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: 'jwt' },
-});
+};
+
+const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };

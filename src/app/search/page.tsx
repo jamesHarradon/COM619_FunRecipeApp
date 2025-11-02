@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import NavBar from '../components/Navbar';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import NavBar from '../components/Navbar';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -19,6 +20,7 @@ const PLACEHOLDER_SVG_DATA_URI =
 
 export default function FindRecipes() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [recipes, setRecipes] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState('');
@@ -30,44 +32,65 @@ export default function FindRecipes() {
   const [order, setOrder] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(false);
 
-  // favourites state: map of recipeId -> boolean
-  const [favourites, setFavourites] = useState<Record<string, boolean>>({});
+  const [pendingActions, setPendingActions] = useState<
+    Record<string, { like?: boolean; favourite?: boolean }>
+  >({});
 
-  // load favourites from localStorage on mount
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem('favouritedRecipes');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') setFavourites(parsed);
-      }
-    } catch (e) {
-      console.warn('Failed to read favourites from localStorage', e);
-    }
-  }, []);
-
-  // persist favourites to localStorage whenever it changes
-  useEffect(() => {
-    try {
-      localStorage.setItem('favouritedRecipes', JSON.stringify(favourites));
-    } catch (e) {
-      console.warn('Failed to save favourites to localStorage', e);
-    }
-  }, [favourites]);
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
 
   async function fetchRecipes() {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set('search', search.trim());
-      if (difficulty) params.set('difficulty', difficulty);
-      if (sortBy) params.set('sortBy', sortBy);
-      if (order) params.set('order', order);
+      const url = new URL(`/api/recipe`, window.location.origin);
+      if (search.trim()) url.searchParams.set('search', search.trim());
+      if (difficulty) url.searchParams.set('difficulty', difficulty);
 
-      const res = await fetch(`/api/recipe?${params.toString()}`);
+      let minCost, maxCost;
+      if (cost) {
+        if (cost.includes('-')) {
+          [minCost, maxCost] = cost.split('-').map(Number);
+        } else if (cost.endsWith('+')) {
+          minCost = parseFloat(cost.replace('+', ''));
+        }
+        if (minCost !== undefined)
+          url.searchParams.set('min_cost', minCost.toString());
+        if (maxCost !== undefined)
+          url.searchParams.set('max_cost', maxCost.toString());
+      }
+
+      let minTime, maxTime;
+      if (time) {
+        if (time.includes('-')) {
+          [minTime, maxTime] = time.split('-').map(Number);
+        } else if (time.endsWith('+')) {
+          minTime = parseFloat(time.replace('+', ''));
+        }
+        if (minTime !== undefined)
+          url.searchParams.set('min_time', minTime.toString());
+        if (maxTime !== undefined)
+          url.searchParams.set('max_time', maxTime.toString());
+      }
+
+      if (sortBy) url.searchParams.set('sortBy', sortBy);
+      if (order) url.searchParams.set('order', order);
+
+      const username = session?.user?.username;
+      if (username) url.searchParams.set('username', username);
+
+      const res = await fetch(url.toString());
       if (!res.ok) throw new Error(`Fetch failed (${res.status})`);
+
       const data = await res.json();
-      setRecipes(Array.isArray(data) ? data : []);
+      if (Array.isArray(data)) {
+        setRecipes(
+          data.map((r) => ({
+            ...r,
+            likedByUser: !!r.likedByUser,
+            favouritedByUser: !!r.favouritedByUser,
+            likes: r.likes ?? 0,
+          })),
+        );
+      }
     } catch (err) {
       console.error('Failed to fetch recipes:', err);
       setRecipes([]);
@@ -76,118 +99,112 @@ export default function FindRecipes() {
     }
   }
 
-  function applyClientFilters(recipes: any[]) {
-    let filtered = [...recipes];
-
-    if (cost) {
-      filtered = filtered.filter((r) => {
-        const value = parseFloat(
-          r.estimatedIngredientCost?.replace(/[^\d.]/g, '') || '0',
-        );
-        switch (cost) {
-          case '5-10':
-            return value >= 5 && value <= 10;
-          case '10-20':
-            return value >= 10 && value <= 20;
-          case '30-50':
-            return value >= 30 && value <= 50;
-          case '50+':
-            return value >= 50;
-          default:
-            return true;
-        }
-      });
-    }
-
-    if (time) {
-      filtered = filtered.filter((r) => {
-        const mins = parseFloat(r.timeEstimate?.replace(/[^\d.]/g, '') || '0');
-        switch (time) {
-          case '5-10':
-            return mins >= 5 && mins <= 10;
-          case '10-30':
-            return mins >= 10 && mins <= 30;
-          case '30-60':
-            return mins >= 30 && mins <= 60;
-          case '60+':
-            return mins >= 60;
-          default:
-            return true;
-        }
-      });
-    }
-
-    return filtered;
-  }
-
   useEffect(() => {
     fetchRecipes();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, difficulty, sortBy, order]);
+  }, [search, difficulty, cost, time, sortBy, order]);
 
   async function handleLike(id: string) {
-    // Optimistic local update first
-    setRecipes((prev) =>
-      prev.map((r) =>
-        String(r._id) === id ? { ...r, likes: (r.likes ?? 0) + 1 } : r,
-      ),
-    );
+    if (!id) return;
+    const username = session?.user?.username;
+    if (!username) {
+      router.push('/login');
+      return;
+    }
+    if (pendingActions[id]?.like) return;
 
-    // Then send to server in background
+    setPendingActions((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], like: true },
+    }));
+
+    const recipe = recipes.find((r) => String(r._id) === id);
+    if (!recipe) return;
+
+    const action = recipe.likedByUser ? 'unlike' : 'like';
+
     try {
       const res = await fetch(
-        `/api/recipe?id=${encodeURIComponent(id)}&action=like`,
+        `${baseUrl}/api/recipe?id=${encodeURIComponent(id)}&username=${encodeURIComponent(username)}&action=${action}`,
         { method: 'PATCH' },
       );
-      if (!res.ok) throw new Error('Failed to like');
-    } catch (err) {
-      console.error(err);
-      // Revert like on error
+      if (!res.ok) throw new Error('Failed to update like');
+      const updated = await res.json();
+
       setRecipes((prev) =>
         prev.map((r) =>
           String(r._id) === id
-            ? { ...r, likes: Math.max((r.likes ?? 1) - 1, 0) }
+            ? {
+                ...r,
+                likes: updated.likes ?? r.likes,
+                likedByUser: !!updated.likedByUser,
+              }
             : r,
         ),
       );
+    } catch (err) {
+      console.error('Like error:', err);
+      await fetchRecipes();
+    } finally {
+      setPendingActions((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], like: false },
+      }));
     }
   }
 
-  // Toggle favourite locally (no backend)
-  function toggleFavourite(id: string) {
-    setFavourites((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
-      if (!next[id]) delete next[id];
-      return next;
-    });
-  }
+  async function handleFavourite(recipeId: string) {
+    const username = session?.user?.username;
+    if (!username) {
+      router.push('/login');
+      return;
+    }
+    if (pendingActions[recipeId]?.favourite) return;
 
-  function renderMetaLine(recipe: any) {
-    return (
-      <div className="text-sm text-gray-600 space-y-1">
-        <div>
-          <strong>Time:</strong> {recipe.timeEstimate ?? '—'}
-        </div>
-        <div>
-          <strong>Difficulty:</strong> {recipe.difficulty ?? '—'}
-        </div>
-        <div>
-          <strong>Estimated Cost:</strong>{' '}
-          {recipe.estimatedIngredientCost ?? '—'}
-        </div>
-      </div>
-    );
-  }
+    setPendingActions((prev) => ({
+      ...prev,
+      [recipeId]: { ...prev[recipeId], favourite: true },
+    }));
 
-  const filteredRecipes = applyClientFilters(recipes);
+    const recipe = recipes.find((r) => String(r._id) === recipeId);
+    if (!recipe) return;
+
+    const action = recipe.favouritedByUser ? 'unfavourite' : 'favourite';
+
+    try {
+      const res = await fetch(
+        `/api/recipe?id=${recipeId}&username=${encodeURIComponent(username)}&action=${action}`,
+        { method: 'PATCH' },
+      );
+      if (!res.ok) throw new Error('Failed to update favourite');
+      const updated = await res.json();
+
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === recipeId
+            ? {
+                ...r,
+                favouritedByUser:
+                  updated.favouritedByUser ?? !r.favouritedByUser,
+              }
+            : r,
+        ),
+      );
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setPendingActions((prev) => ({
+        ...prev,
+        [recipeId]: { ...prev[recipeId], favourite: false },
+      }));
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <NavBar />
-
       <main className="max-w-6xl mx-auto p-6">
         {/* Search + Filters */}
-        <div className="bg-white p-4 rounded-lg shadow-sm mb-6">
+        <div className="bg-[var(--colour1)] p-4 rounded-lg shadow-sm mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex flex-wrap items-center gap-3 flex-1">
               <input
@@ -195,36 +212,33 @@ export default function FindRecipes() {
                 placeholder="Search..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 min-w-[180px] border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-300"
+                className="flex-1 min-w-[180px] border border-[var(--foreground)] rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-300"
               />
-
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Difficulty</option>
                 <option value="Easy">Easy</option>
                 <option value="Moderate">Moderate</option>
                 <option value="Hard">Hard</option>
               </select>
-
               <select
                 value={cost}
                 onChange={(e) => setCost(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Cost</option>
                 <option value="5-10">£5–10</option>
-                <option value="10-20">£10–20</option>
+                <option value="10-30">£10–30</option>
                 <option value="30-50">£30–50</option>
-                <option value="50+">£50+</option>
+                <option value="60+">£60+</option>
               </select>
-
               <select
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Time</option>
                 <option value="5-10">5–10 minutes</option>
@@ -239,7 +253,7 @@ export default function FindRecipes() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="border border-gray-300 rounded-lg px-3 py-2"
+                className="border border-[var(--foreground)] rounded-lg px-3 py-2"
               >
                 <option value="">Sort</option>
                 <option value="createdAt">Newest</option>
@@ -248,10 +262,9 @@ export default function FindRecipes() {
                 <option value="estimatedIngredientCost">Cost</option>
                 <option value="timeEstimate">Time</option>
               </select>
-
               <button
                 onClick={() => setOrder((o) => (o === 'desc' ? 'asc' : 'desc'))}
-                className="border border-gray-300 rounded px-3 py-2 text-sm"
+                className="border border-[var(--foreground)] rounded px-3 py-2 text-sm"
               >
                 {order === 'desc' ? '↓' : '↑'}
               </button>
@@ -261,27 +274,33 @@ export default function FindRecipes() {
 
         {/* Results */}
         {loading ? (
-          <p className="text-center text-gray-500">Loading recipes...</p>
-        ) : filteredRecipes.length === 0 ? (
-          <p className="text-center text-gray-500">No recipes found.</p>
+          <p className="text-center text-[var(--foreground)]">
+            Loading recipes...
+          </p>
+        ) : recipes.length === 0 ? (
+          <p className="text-center text-[var(--foreground)]">
+            No recipes found.
+          </p>
         ) : (
           <div className="space-y-5">
-            {filteredRecipes.map((r) => {
-              const key =
-                r._id ?? r.id ?? Math.random().toString(36).slice(2, 9);
+            {recipes.map((r) => {
+              const key = String(r._id);
               const firstImage = r.imagesData?.[0];
               const imageSrc =
                 firstImage?.data && firstImage?.contentType
                   ? `data:${firstImage.contentType};base64,${firstImage.data}`
                   : PLACEHOLDER_SVG_DATA_URI;
 
-              const recipeId = String(r._id ?? r.id ?? key);
-              const isFavourited = Boolean(favourites[recipeId]);
+              const isLiked = !!r.likedByUser;
+              const isFav = !!r.favouritedByUser;
+              const pendingLike = !!pendingActions[key]?.like;
+              const pendingFav = !!pendingActions[key]?.favourite;
+              const isAuthed = !!session?.user?.username;
 
               return (
                 <article
                   key={key}
-                  className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col sm:flex-row relative"
+                  className="bg-[var(--colour1)] rounded-lg shadow-md overflow-hidden flex flex-col sm:flex-row relative"
                 >
                   <div className="sm:w-1/3 w-full h-48 sm:h-auto relative flex-shrink-0">
                     <img
@@ -304,50 +323,102 @@ export default function FindRecipes() {
                           {r.title}
                         </h2>
 
-                        {/* like + favourite controls */}
+                        {/* Like + Favourite controls */}
                         <div className="flex items-center gap-3 text-sm">
-                          {/* LIKE (emoji) */}
                           <button
-                            onClick={() => handleLike(String(r._id))}
-                            className="flex items-center gap-1 hover:opacity-90"
-                            title="Like"
+                            onClick={() => {
+                              if (!isAuthed) router.push('/login');
+                              else handleLike(key);
+                            }}
+                            disabled={pendingLike}
+                            className={`flex items-center gap-1 transition ${
+                              pendingLike
+                                ? 'opacity-50 cursor-wait'
+                                : 'cursor-pointer hover:opacity-90'
+                            }`}
+                            title={
+                              isAuthed
+                                ? isLiked
+                                  ? 'Unlike'
+                                  : 'Like'
+                                : 'Login to like recipes'
+                            }
                           >
-                            <span style={{ fontSize: 18 }}>❤️</span>
-                            <span style={{ fontSize: 14, color: '#333' }}>
+                            <span
+                              style={{
+                                fontSize: 20,
+                                color: isLiked ? 'red' : 'var(--foreground)',
+                                transform: isLiked ? 'scale(1.3)' : 'scale(1)',
+                                transition:
+                                  'color 0.2s ease, transform 0.12s ease',
+                              }}
+                            >
+                              {isLiked ? '❤️' : '🤍'}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 16,
+                                color: 'var(--foreground)',
+                              }}
+                            >
                               {r.likes ?? 0}
                             </span>
                           </button>
 
-                          {/* FAVOURITE (local only) */}
                           <button
-                            onClick={() => toggleFavourite(recipeId)}
-                            className="flex items-center gap-1 hover:opacity-90"
+                            onClick={() => {
+                              if (!isAuthed) router.push('/login');
+                              else handleFavourite(key);
+                            }}
+                            disabled={pendingFav}
+                            className={`flex items-center gap-1 transition ${
+                              pendingFav
+                                ? 'opacity-50 cursor-wait'
+                                : 'cursor-pointer hover:opacity-90'
+                            }`}
                             title={
-                              isFavourited
-                                ? 'Remove favourite'
-                                : 'Add favourite'
+                              isAuthed
+                                ? isFav
+                                  ? 'Remove from favourites'
+                                  : 'Add to favourites'
+                                : 'Login to favourite recipes'
                             }
                           >
                             <span
                               style={{
                                 fontSize: 34,
-                                color: isFavourited ? '#FFD700' : '#888',
-                                transform: isFavourited ? 'scale(1.1)' : 'none',
+                                color: isFav ? '#FFD700' : 'var(--foreground)',
+                                transform: isFav ? 'scale(1.2)' : 'scale(1)',
                                 transition:
-                                  'color 0.12s ease, transform 0.12s ease',
+                                  'color 0.15s ease, transform 0.15s ease',
                               }}
                             >
-                              {isFavourited ? '★' : '☆'}
+                              {isFav ? '★' : '☆'}
                             </span>
                           </button>
                         </div>
                       </div>
 
-                      <p className="text-sm text-gray-600 mt-2 line-clamp-3">
+                      <p className="text-sm mt-2 line-clamp-3 text-[var(--foreground)]">
                         {r.description ?? ''}
                       </p>
 
-                      <div className="mt-3">{renderMetaLine(r)}</div>
+                      <div className="mt-3 text-sm space-y-1 text-[var(--foreground)]">
+                        <div>
+                          <strong>Time Estimate:</strong>{' '}
+                          {r.timeEstimate ? `${r.timeEstimate} minutes` : '-'}
+                        </div>
+                        <div>
+                          <strong>Difficulty Level:</strong>{' '}
+                          {r.difficulty ? `${r.difficulty}` : '-'}
+                        </div>
+                        <div>
+                          <strong>Estimated Cost:</strong>{' '}
+                          {r.estimatedIngredientCost
+                            ? `£${r.estimatedIngredientCost}`
+                            : '-'}
+                        </div>
+                      </div>
                     </div>
 
                     <div className="mt-4 flex justify-start">
@@ -359,7 +430,7 @@ export default function FindRecipes() {
                       </Link>
                     </div>
 
-                    {/* Author info at bottom right */}
+                    {/* Author info */}
                     <div className="absolute bottom-3 right-3 flex items-center gap-2">
                       <div
                         style={{
@@ -367,12 +438,12 @@ export default function FindRecipes() {
                           height: 48,
                           borderRadius: '50%',
                           overflow: 'hidden',
-                          background: '#ddd',
+                          background: 'var(--colour1)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontSize: 16,
-                          color: '#333',
+                          color: 'var(--foreground)',
                         }}
                       >
                         {r.profileImage?.data ? (
@@ -393,7 +464,7 @@ export default function FindRecipes() {
                       <div
                         style={{
                           fontStyle: 'italic',
-                          color: '#333',
+                          color: 'var(--foreground)',
                           fontSize: 16,
                           fontWeight: 600,
                         }}

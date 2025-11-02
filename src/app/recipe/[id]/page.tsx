@@ -1,340 +1,315 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import Navbar from '../../components/Navbar';
 import Image from 'next/image';
 
 export default function RecipePage() {
+  const router = useRouter();
   const { id } = useParams();
+  const { data: session } = useSession();
   const [recipe, setRecipe] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [likes, setLikes] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const [favourited, setFavourited] = useState(false); // ⭐ toggle state
+
+  const [pendingActions, setPendingActions] = useState<{
+    like?: boolean;
+    favourite?: boolean;
+  }>({});
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    setNotFound(false);
+  const fetchRecipe = useCallback(
+    async (opts?: { includeUser?: boolean }) => {
+      if (!id) return;
+      setLoading(true);
+      setNotFound(false);
 
-    fetch(`${baseUrl}/api/recipe?id=${id}`)
-      .then(async (res) => {
+      try {
+        const username = session?.user?.username;
+        const url = new URL(`${baseUrl}/api/recipe`);
+        url.searchParams.set('id', Array.isArray(id) ? id[0] : id);
+        if (opts?.includeUser && username)
+          url.searchParams.set('username', username);
+
+        const res = await fetch(url.toString());
         if (!res.ok) throw new Error('Recipe not found');
-        return res.json();
-      })
-      .then((data) => {
+        const data = await res.json();
         const recipeData = Array.isArray(data) ? data[0] : data;
-        if (!recipeData) setNotFound(true);
-        else {
+        if (!recipeData) {
+          setNotFound(true);
+        } else {
           setRecipe(recipeData);
-          setLikes(recipeData.likes || 0);
         }
-      })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
-  }, [id]);
+      } catch (err) {
+        console.error('Fetch recipe error:', err);
+        setNotFound(true);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [id, session?.user?.username, baseUrl],
+  );
 
-  // --- Like toggle handler ---
+  useEffect(() => {
+    fetchRecipe({ includeUser: true });
+  }, [id, session?.user?.username, fetchRecipe]);
+
   const handleLike = async () => {
     if (!id) return;
-    const action = liked ? 'unlike' : 'like';
-    setLiked(!liked);
-    setLikes((prev) => prev + (liked ? -1 : 1)); // optimistic UI update
+    const username = session?.user?.username;
+    if (!username) {
+      router.push('/login');
+      return;
+    }
+    if (pendingActions.like) return;
 
+    setPendingActions((prev) => ({ ...prev, like: true }));
+
+    const action = recipe.likedByUser ? 'unlike' : 'like';
     try {
+      const idStr = Array.isArray(id) ? id[0] : id;
       const res = await fetch(
-        `${baseUrl}/api/recipe?id=${id}&action=${action}`,
-        {
-          method: 'PATCH',
-        },
+        `${baseUrl}/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
+        { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update like');
       const updated = await res.json();
-      setLikes(updated.likes ?? 0);
-    } catch {
-      // revert optimistic update if failed
-      setLiked((prev) => !prev);
-      setLikes((prev) => prev + (liked ? 1 : -1));
+      setRecipe((prev: any) =>
+        prev && prev._id === recipe._id
+          ? {
+              ...prev,
+              likedByUser: !!updated.likedByUser,
+              likes: updated.likes ?? prev.likes,
+            }
+          : prev,
+      );
+    } catch (err) {
+      console.error('Like error:', err);
+      await fetchRecipe({ includeUser: true });
+    } finally {
+      setPendingActions((prev) => ({ ...prev, like: false }));
     }
   };
 
-  // --- Favourite toggle handler (visual only) ---
-  const handleFavourite = () => {
-    setFavourited((prev) => !prev);
+  const handleFavourite = async () => {
+    if (!id) return;
+    const username = session?.user?.username;
+    if (!username) {
+      router.push('/login');
+      return;
+    }
+    if (pendingActions.favourite) return;
+
+    setPendingActions((prev) => ({ ...prev, favourite: true }));
+
+    const action = recipe.favouritedByUser ? 'unfavourite' : 'favourite';
+    try {
+      const idStr = Array.isArray(id) ? id[0] : id;
+      const res = await fetch(
+        `${baseUrl}/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
+        { method: 'PATCH' },
+      );
+      if (!res.ok) throw new Error('Failed to update favourite');
+      const updated = await res.json();
+      setRecipe((prev: any) =>
+        prev && prev._id === recipe._id
+          ? { ...prev, favouritedByUser: !!updated.favouritedByUser }
+          : prev,
+      );
+    } catch (err) {
+      console.error('Favourite error:', err);
+      await fetchRecipe({ includeUser: true });
+    } finally {
+      setPendingActions((prev) => ({ ...prev, favourite: false }));
+    }
   };
 
-  // --- Comment submission handler (no backend yet) ---
   const handlePostComment = async () => {
-    // placeholder behaviour — no real server call until you add auth / API
     if (!commentText.trim()) return;
+    const username = session?.user?.username;
+    if (!username) {
+      router.push('/login');
+      return;
+    }
+
     setPosting(true);
-    // small visual feedback then clear input
-    setTimeout(() => {
+    try {
+      const idStr = Array.isArray(id) ? id[0] : id;
+      const url = `/api/recipe?id=${encodeURIComponent(idStr ?? '')}`;
+      const payload = {
+        action: 'comment',
+        text: commentText.trim(),
+        username,
+      };
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      const updated = await res.json().catch(() => null);
+      if (updated?.error) {
+        console.error('Failed to update recipe:', updated.error);
+      } else {
+        setRecipe(updated);
+        setCommentText('');
+      }
+    } catch (err) {
+      console.error('Post comment error:', err);
+      alert('Could not post comment.');
+    } finally {
       setPosting(false);
-      setCommentText('');
-    }, 600);
+    }
   };
 
-  // --- LOADING STATE ---
-  if (loading) {
+  if (loading)
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
         <Navbar />
         <h1>Loading recipe...</h1>
       </div>
     );
-  }
-
-  // --- NOT FOUND STATE ---
-  if (notFound || !recipe) {
+  if (notFound || !recipe)
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
         <Navbar />
         <h1>Recipe does not exist</h1>
       </div>
     );
-  }
 
   const firstImage = recipe.imagesData?.[0];
   const imageSrc =
     firstImage?.data && firstImage?.contentType
       ? `data:${firstImage.contentType};base64,${firstImage.data}`
-      : recipe.images?.[0] || '/next.svg';
+      : recipe.images?.[0];
+
+  const isAuthed = !!session?.user?.username;
+  const isLiked = !!recipe.likedByUser;
+  const isFav = !!recipe.favouritedByUser;
+  const pendingLike = !!pendingActions.like;
+  const pendingFav = !!pendingActions.favourite;
 
   return (
-    <div
-      style={{
-        background: '#fff',
-        color: '#222',
-        minHeight: '100vh',
-        fontFamily: 'Inter, Arial, Helvetica, sans-serif',
-      }}
-    >
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
       <Navbar />
-      <main
-        style={{
-          width: '100%',
-          margin: 0,
-          background: '#fff',
-          padding: '24px 40px',
-        }}
-      >
-        {/* HEADER */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 20,
-            alignItems: 'stretch',
-            position: 'relative',
-          }}
-        >
-          {/* LIKE + FAVOURITE BUTTONS */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 24,
-              fontSize: 28,
-              userSelect: 'none',
-            }}
-          >
-            {/* LIKE BUTTON */}
+      <main className="w-full p-6 sm:p-10">
+        <div className="flex flex-col sm:flex-row gap-6 relative">
+          {/* Like + Favourite Buttons */}
+          <div className="absolute top-0 right-0 flex gap-6 text-3xl select-none">
             <div
-              onClick={handleLike}
-              style={{
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: liked ? 'red' : '#aaa',
-              }}
-              title={liked ? 'Unlike' : 'Like'}
-            >
-              ❤️ <span style={{ fontSize: 18, color: '#333' }}>{likes}</span>
-            </div>
-
-            {/* FAVOURITE BUTTON */}
-            <div
-              onClick={handleFavourite}
-              style={{
-                cursor: 'pointer',
-                color: favourited ? '#FFD700' : '#aaa',
-                fontSize: 34,
-                transition: 'color 0.2s ease, transform 0.12s ease',
-                transform: favourited ? 'scale(1.5)' : 'scale(1.2)',
-              }}
+              onClick={!pendingLike ? handleLike : undefined}
+              className={`flex items-center gap-2 transition transform ${
+                isLiked
+                  ? 'scale-125 text-red-500'
+                  : 'scale-110 text-[var(--foreground)]'
+              } ${pendingLike ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}
               title={
-                favourited
-                  ? 'Remove from favourites (coming soon)'
-                  : 'Add to favourites (coming soon)'
+                isAuthed
+                  ? pendingLike
+                    ? 'Updating...'
+                    : isLiked
+                      ? 'Unlike'
+                      : 'Like'
+                  : 'Login to like recipes'
               }
             >
-              {favourited ? '★' : '☆'}
+              {isLiked ? '❤️' : '🤍'}
+              <span className="text-base">{recipe.likes ?? 0}</span>
+            </div>
+
+            <div
+              onClick={!pendingFav ? handleFavourite : undefined}
+              className={`transition transform ${
+                isFav
+                  ? 'scale-150 text-yellow-400'
+                  : 'scale-120 text-[var(--foreground)]'
+              } ${pendingFav ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}
+              title={
+                isAuthed
+                  ? pendingFav
+                    ? 'Updating...'
+                    : isFav
+                      ? 'Remove from favourites'
+                      : 'Add to favourites'
+                  : 'Login to favourite recipes'
+              }
+            >
+              {isFav ? '★' : '☆'}
             </div>
           </div>
 
-          {/* IMAGE */}
-          <div style={{ width: 430, flexShrink: 0 }}>
-            <Image
-              src={imageSrc}
-              alt={recipe.title || 'recipe'}
-              width={430}
-              height={430}
-              style={{
-                objectFit: 'cover',
-                border: '6px solid #fff',
-                boxShadow: '0 8px 28px rgba(0,0,0,0.08)',
-                borderRadius: '6px',
-              }}
-            />
+          {/* Image */}
+          <div className="w-full sm:w-[430px] h-[430px] flex-shrink-0 rounded-lg overflow-hidden border-6 border-[var(--background)] shadow-lg bg-[var(--colour1)] flex items-center justify-center">
+            {imageSrc ? (
+              <Image
+                src={imageSrc}
+                alt={recipe.title || 'recipe'}
+                width={430}
+                height={430}
+                className="object-cover w-full h-full"
+              />
+            ) : (
+              <div className="text-gray-400">No image</div>
+            )}
           </div>
 
-          {/* TITLE / META */}
-          <div style={{ flex: 1 }}>
-            <h1 style={{ margin: 0, fontSize: 32, color: '#111' }}>
-              {recipe.title}
-            </h1>
-            <p style={{ marginTop: 6, color: '#555' }}>{recipe.description}</p>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-                alignItems: 'flex-start',
-                marginTop: 8,
-                color: '#666',
-                fontSize: 13,
-              }}
-            >
+          {/* Title & Meta */}
+          <div className="flex-1 flex flex-col gap-4">
+            <h1 className="text-3xl font-bold">{recipe.title}</h1>
+            <p className="text-[var(--foreground)]">{recipe.description}</p>
+            <div className="flex flex-col gap-1 text-[var(--foreground)] text-sm">
               <div>
-                Time Estimate: <strong>{recipe.timeEstimate || '-'}</strong>
+                <strong>Time Estimate:</strong>{' '}
+                {recipe.timeEstimate ? `${recipe.timeEstimate} minutes` : '-'}
               </div>
               <div>
-                Difficulty Level: <strong>{recipe.difficulty || '-'}</strong>
+                <strong>Difficulty Level:</strong> {recipe.difficulty ?? '-'}
               </div>
               <div>
-                Estimated Ingredient Cost:{' '}
-                <strong>
-                  {recipe.estimatedIngredientCost
-                    ? `£${recipe.estimatedIngredientCost}`
-                    : '-'}
-                </strong>
+                <strong>Estimated Ingredient Cost:</strong>{' '}
+                {recipe.estimatedIngredientCost ?? '-'}
               </div>
             </div>
-          </div>
 
-          {/* AUTHOR */}
-          <div
-            style={{
-              marginLeft: 0,
-              position: 'absolute',
-              right: 0,
-              bottom: 0,
-              display: 'flex',
-              alignItems: 'center',
-              zIndex: 5,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'flex-end',
-              }}
-            >
-              <div
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: '50%',
-                  background: '#ddd',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 18,
-                  color: '#333',
-                  overflow: 'hidden',
-                  flex: '0 0 auto',
-                }}
-              >
+            {/* Author */}
+            <div className="flex items-center gap-3 mt-auto">
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-[var(--colour1)] flex items-center justify-center text-[var(--foreground)] text-lg">
                 {recipe.profileImage?.data ? (
                   <Image
                     src={`data:${recipe.profileImage.contentType};base64,${recipe.profileImage.data}`}
                     alt={recipe.authorUsername || 'author'}
                     width={64}
                     height={64}
-                    style={{
-                      objectFit: 'cover',
-                      borderRadius: 'inherit',
-                    }}
+                    className="object-cover w-full h-full"
                   />
                 ) : (
                   (recipe.authorUsername || 'A')[0]
                 )}
               </div>
-              <div
-                style={{
-                  fontStyle: 'italic',
-                  color: '#333',
-                  fontSize: 20,
-                  fontWeight: 600,
-                }}
-              >
+              <div className="italic font-semibold text-[var(--foreground)] text-lg">
                 {recipe.authorUsername || recipe.authorId}
               </div>
             </div>
           </div>
         </div>
 
-        {/* CONTENT */}
-        <div style={{ display: 'block', marginTop: 18 }}>
-          {/* INGREDIENTS */}
-          <section
-            style={{
-              background: '#fff',
-              padding: 18,
-              borderBottom: '1px solid #eee',
-            }}
-          >
-            <h3 style={{ fontSize: 24, margin: '0 0 12px 0' }}>Ingredients</h3>
-            <ul
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                gap: '10px 18px',
-                listStyle: 'none',
-                margin: 0,
-                padding: 0,
-              }}
-            >
+        {/* Content */}
+        <div className="mt-6 space-y-6">
+          {/* Ingredients */}
+          <section className="bg-[var(--colour1)] p-4 rounded-lg">
+            <h3 className="text-2xl mb-2">Ingredients</h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none">
               {recipe.ingredients?.map((ing: any, i: number) => (
-                <li
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    alignItems: 'baseline',
-                    padding: '6px 0',
-                  }}
-                >
-                  <span style={{ color: '#333', marginRight: 6 }}>•</span>
-                  <div style={{ color: '#333' }}>
+                <li key={i} className="flex items-baseline gap-2">
+                  <span>•</span>
+                  <div>
                     {ing.amount
-                      ? `${ing.amount}${
-                          ing.unit?.toLowerCase() !== 'quantity'
-                            ? ` ${ing.unit}`
-                            : ''
-                        } `
+                      ? `${ing.amount}${ing.unit?.toLowerCase() !== 'quantity' ? ` ${ing.unit}` : ''} `
                       : ''}
                     {ing.name}
                   </div>
@@ -343,124 +318,60 @@ export default function RecipePage() {
             </ul>
           </section>
 
-          {/* STEPS */}
-          <section style={{ background: '#fff', padding: 18 }}>
-            <h3 style={{ fontSize: 24, margin: '0 0 12px 0' }}>Recipe</h3>
+          {/* Steps */}
+          <section className="bg-[var(--colour1)] p-4 rounded-lg">
+            <h3 className="text-2xl mb-2">Recipe</h3>
             {recipe.steps?.map((step: string, idx: number) => (
               <p
                 key={idx}
-                style={{ margin: 0, color: '#333', lineHeight: 1.5 }}
+                className="whitespace-pre-wrap text-[var(--foreground)] mb-2"
               >
-                {step
-                  .split('\n')
-                  .map((line, lineIdx) =>
-                    line.trim() === '' ? (
-                      <br key={lineIdx} />
-                    ) : (
-                      <span key={lineIdx}>{line.trim()} </span>
-                    ),
-                  )}
+                {step}
               </p>
             ))}
 
-            {/* COMMENT INPUT (placed ABOVE comments as requested) */}
-            <div
-              style={{
-                marginTop: 24,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
+            {/* Comment Input */}
+            <div className="flex gap-2 mt-4">
               <input
                 type="text"
                 placeholder="Write a comment..."
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
-                style={{
-                  flex: 1,
-                  padding: '10px 12px',
-                  borderRadius: 6,
-                  border: '1px solid #ccc',
-                  fontSize: 14,
-                }}
+                className="flex-1 p-2 rounded border border-[var(--foreground)] bg-[var(--background)] text-[var(--foreground)]"
               />
               <button
                 disabled={posting}
                 onClick={handlePostComment}
-                style={{
-                  backgroundColor: '#78C047',
-                  color: 'white',
-                  padding: '10px 16px',
-                  border: 'none',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                }}
+                className="bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded"
               >
                 {posting ? 'Posting...' : 'Post'}
               </button>
             </div>
 
-            {/* COMMENTS (below the input) */}
-            <div
-              style={{
-                marginTop: 20,
-                borderTop: '1px solid #eee',
-                paddingTop: 16,
-              }}
-            >
+            {/* Comments */}
+            <div className="mt-4 border-t border-[var(--foreground)] pt-4 space-y-4">
               {recipe.comments?.length ? (
                 recipe.comments.map((c: any, i: number) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: 'flex',
-                      gap: 20,
-                      marginBottom: 12,
-                      alignItems: 'flex-start',
-                      minHeight: 56,
-                      paddingTop: 4,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: '50%',
-                        background: '#ddd',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: 13,
-                        color: '#333',
-                        overflow: 'hidden',
-                        flex: '0 0 auto',
-                      }}
-                    >
+                  <div key={i} className="flex gap-4 items-start">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-[var(--colour1)] flex items-center justify-center text-[var(--foreground)]">
                       {c.profileImage?.data ? (
                         <Image
                           src={`data:${c.profileImage.contentType};base64,${c.profileImage.data}`}
                           alt={c.username || 'user'}
                           width={48}
                           height={48}
-                          style={{
-                            objectFit: 'cover',
-                            borderRadius: 'inherit',
-                          }}
+                          className="object-cover w-full h-full"
                         />
                       ) : (
                         (c.username || 'U')[0]
                       )}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600 }}>
+                      <div className="font-semibold">
                         {c.username || 'Unknown'}
                       </div>
-                      <div style={{ color: '#444', lineHeight: 1.4 }}>
-                        {c.text}
-                      </div>
-                      <div style={{ color: '#999', fontSize: 12 }}>
+                      <div className="text-[var(--foreground)]">{c.text}</div>
+                      <div className="text-sm text-[var(--foreground)]/70">
                         {c.createdAt
                           ? new Date(c.createdAt).toLocaleString()
                           : ''}
@@ -469,7 +380,9 @@ export default function RecipePage() {
                   </div>
                 ))
               ) : (
-                <div style={{ color: '#999' }}>No comments yet.</div>
+                <div className="text-[var(--foreground)]/60">
+                  No comments yet.
+                </div>
               )}
             </div>
           </section>
