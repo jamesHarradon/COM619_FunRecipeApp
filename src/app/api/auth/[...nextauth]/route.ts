@@ -33,12 +33,14 @@ export const authOptions: NextAuthOptions = {
           }).lean()) as any;
           if (!user) return null;
 
+          // Verify password
           const isValidPassword = await bcrypt.compare(
             credentials.password,
             user.passwordHash,
           );
           if (!isValidPassword) return null;
 
+          // Return user in NextAuth format
           return {
             id: user._id.toString(),
             username: user.username,

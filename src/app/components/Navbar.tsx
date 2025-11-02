@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserData } from '../hooks/useUserData';
 import { useSession, signOut } from 'next-auth/react';
+import Image from 'next/image';
 
 const Navbar: React.FC = () => {
   const { data: session, status } = useSession();
@@ -85,9 +86,11 @@ const Navbar: React.FC = () => {
       >
         {status === 'authenticated' && session ? (
           <>
-            <img
+            <Image
               src={(userData as any)?.imageUrl || '/images/default-avatar.png'}
               onClick={() => setDropdownOpen(!dropdownOpen)}
+              width={48}
+              height={48}
               alt="User avatar"
               className="h-12 w-12 rounded-full object-cover"
             />
@@ -133,9 +136,11 @@ const Navbar: React.FC = () => {
           </>
         ) : status === 'loading' ? null : (
           // Show default avatar for guests, redirect to login on click
-          <img
+          <Image
             src="/images/default-avatar.png"
             onClick={() => router.push('/login')}
+            width={48}
+            height={48}
             alt="Default avatar"
             className="h-12 w-12 rounded-full object-cover"
           />

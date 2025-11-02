@@ -303,10 +303,12 @@ export default function FindRecipes() {
                   className="bg-[var(--colour1)] rounded-lg shadow-md overflow-hidden flex flex-col sm:flex-row relative"
                 >
                   <div className="sm:w-1/3 w-full h-48 sm:h-auto relative flex-shrink-0">
-                    <img
+                    <Image
                       src={imageSrc}
                       alt={r.title}
                       className="object-cover w-full h-full"
+                      width={500}
+                      height={500}
                       onError={(e) => {
                         const target = e.currentTarget as HTMLImageElement;
                         if (target.src !== PLACEHOLDER_SVG_DATA_URI) {
