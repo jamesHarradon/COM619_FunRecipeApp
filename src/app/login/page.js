@@ -8,6 +8,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -18,6 +19,7 @@ export default function LoginPage() {
     });
 
     if (result.error) {
+      setError('Invalid username or password');
       toast.error('Login failed');
     } else {
       window.location.href = '/recipes';
@@ -60,6 +62,8 @@ export default function LoginPage() {
                 Forgotten Password?
               </a>
             </div>
+
+            {error && <p className="text-red-500 text-sm">{error}</p>}
 
             <button
               type="submit"
