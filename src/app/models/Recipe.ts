@@ -1,4 +1,3 @@
-// models/Recipe.ts
 import { Schema, models, model, Document } from 'mongoose';
 
 export interface Ingredient {
@@ -22,9 +21,9 @@ export interface RecipeDocument extends Document {
   title: string;
   description?: string;
   imagesData?: ImageData[];
-  timeEstimate?: string;
+  timeEstimate?: number;
   difficulty?: 'Easy' | 'Moderate' | 'Hard' | string;
-  estimatedIngredientCost?: string;
+  estimatedIngredientCost?: number;
   ingredients: Ingredient[];
   steps: string[];
   comments: Comment[];
@@ -32,6 +31,7 @@ export interface RecipeDocument extends Document {
   likes?: number;
   createdAt: Date;
   updatedAt: Date;
+  profileImage?: { contentType: string; data: string };
 }
 
 const IngredientSchema = new Schema<Ingredient>(
@@ -65,9 +65,9 @@ const RecipeSchema = new Schema<RecipeDocument>(
     title: { type: String, required: true },
     description: { type: String },
     imagesData: { type: [ImageSchema], default: [] },
-    timeEstimate: { type: String },
+    timeEstimate: { type: Number },
     difficulty: { type: String },
-    estimatedIngredientCost: { type: String },
+    estimatedIngredientCost: { type: Number },
     ingredients: { type: [IngredientSchema], default: [] },
     steps: { type: [String], default: [] },
     comments: { type: [CommentSchema], default: [] },

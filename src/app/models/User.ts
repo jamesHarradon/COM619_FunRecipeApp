@@ -15,6 +15,7 @@ export interface UserDocument extends Document {
   theme?: Theme;
   preferredUnits?: Units;
   favorites: string[];
+  likes: string[];
   createdRecipes: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -40,6 +41,7 @@ const UserSchema = new Schema<UserDocument>(
       default: 'default',
     },
     favorites: { type: [String], default: [] }, // Store recipe _id
+    likes: { type: [String], default: [] }, // Store recipe _id
     createdRecipes: { type: [String], default: [] }, // Store recipe _id
   },
   { timestamps: true },
