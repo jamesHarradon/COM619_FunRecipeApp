@@ -1,24 +1,26 @@
 'use client';
+
 import { signIn } from 'next-auth/react';
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [error, setError] = useState<string>('');
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const result = await signIn('credentials', {
+
+    const result = await signIn<'credentials'>('credentials', {
       redirect: false,
       username,
       password,
     });
 
-    if (result.error) {
+    if (result?.error) {
       setError('Invalid username or password');
       toast.error('Login failed');
     } else {
@@ -42,6 +44,7 @@ export default function LoginPage() {
                 required
                 className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="Username"
+                value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
@@ -53,6 +56,7 @@ export default function LoginPage() {
                 required
                 className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="Password"
+                value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
@@ -75,7 +79,7 @@ export default function LoginPage() {
 
           <p className="mt-4 text-sm text-[var(--foreground)]">
             Do not have an account?{' '}
-            <a href="#" className="text-[var(--hyperLink)] font-medium">
+            <a href="/register" className="text-[var(--hyperLink)] font-medium">
               Create
             </a>
           </p>
@@ -83,7 +87,10 @@ export default function LoginPage() {
           <a
             href="#"
             className="flex items-center text-sm text-[var(--foreground)] hover:text-gray-900 transition mt-4"
-            onClick={() => router.push('/')}
+            onClick={(e) => {
+              e.preventDefault();
+              router.push('/');
+            }}
           >
             Continue as Guest
             <span className="ml-1 text-lg leading-none">&rarr;</span>
