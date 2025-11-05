@@ -22,7 +22,7 @@ export default function RegisterPage() {
 
     try {
       // Replace with your own registration endpoint
-      const res = await fetch('/api/register', {
+      const res = await fetch('/api/user', {
         method: 'POST',
         body: JSON.stringify({ username, password }),
       });
