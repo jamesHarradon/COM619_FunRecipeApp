@@ -145,13 +145,7 @@ export default function AddRecipePage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--background)',
-        color: 'var(--foreground)',
-      }}
-    >
+    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
       <Navbar />
       <main
         style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
@@ -668,7 +662,7 @@ export default function AddRecipePage() {
                                 resize: 'none',
                                 overflow: 'auto',
                                 whiteSpace: 'pre-wrap',
-                                background: 'var(--background)',
+                                background: 'var(--colour1)',
                                 color: 'var(--foreground)',
                               }}
                             />

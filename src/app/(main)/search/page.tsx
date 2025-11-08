@@ -199,7 +199,7 @@ export default function FindRecipes() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
       <main className="max-w-6xl mx-auto p-6">
         {/* Search + Filters */}
         <div className="bg-[var(--colour1)] p-4 rounded-lg shadow-sm mb-6">

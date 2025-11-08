@@ -185,53 +185,58 @@ export default function EditRecipePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <h2>Loading...</h2>
+      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+        <div style={{ padding: 24, textAlign: 'center' }}>
+          <h2>Loading...</h2>
+        </div>
       </div>
     );
   }
 
   if (unauthorized) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <h2>You do not have permission to edit this recipe.</h2>
-        <button
-          onClick={() => router.push(`/recipe/${id}`)}
-          style={{
-            marginTop: 16,
-            background: '#78C047',
-            color: '#fff',
-            padding: '10px 16px',
-            borderRadius: 8,
-            fontWeight: 700,
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          Back to Recipe
-        </button>
+      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+        <div style={{ padding: 24, textAlign: 'center' }}>
+          <h2>You do not have permission to edit this recipe.</h2>
+          <button
+            onClick={() => router.push(`/recipe/${id}`)}
+            style={{
+              marginTop: 16,
+              background: '#78C047',
+              color: '#fff',
+              padding: '10px 16px',
+              borderRadius: 8,
+              fontWeight: 700,
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            Back to Recipe
+          </button>
+        </div>
       </div>
     );
   }
 
   if (!recipe) {
     return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <h2>Recipe not found</h2>
+      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+        <div style={{ padding: 24, textAlign: 'center' }}>
+          <h2>Recipe not found</h2>
+        </div>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--background)',
-        color: 'var(--foreground)',
-      }}
-    >
+    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
       <main
-        style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
+        style={{
+          maxWidth: 1400,
+          margin: '0 auto',
+          padding: '16px 20px',
+          paddingTop: '18px',
+        }}
       >
         <div style={{ marginBottom: 16 }}>
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700 }}>
@@ -736,7 +741,7 @@ export default function EditRecipePage() {
                                 resize: 'none',
                                 overflow: 'auto',
                                 whiteSpace: 'pre-wrap',
-                                background: 'var(--background)',
+                                background: 'var(--colour1)',
                                 color: 'var(--foreground)',
                               }}
                             />
