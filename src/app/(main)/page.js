@@ -1,5 +1,4 @@
 'use client';
-import Navbar from './components/Navbar';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
@@ -7,7 +6,6 @@ export default function DashboardPage() {
   const router = useRouter();
   return (
     <div className="h-screen flex flex-col">
-      <Navbar />
       <main className="flex-1 bg-white flex items-center">
         <section className="w-full grid md:grid-cols-2 h-full">
           {/* Left panel: copy */}

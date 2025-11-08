@@ -3,7 +3,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Navbar from '../../components/Navbar';
 import Image from 'next/image';
 
 export default function RecipePage() {
@@ -170,14 +169,12 @@ export default function RecipePage() {
   if (loading)
     return (
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
-        <Navbar />
         <h1>Loading recipe...</h1>
       </div>
     );
   if (notFound || !recipe)
     return (
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
-        <Navbar />
         <h1>Recipe does not exist</h1>
       </div>
     );
@@ -196,7 +193,6 @@ export default function RecipePage() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
-      <Navbar />
       <main className="w-full p-6 sm:p-10">
         <div className="flex flex-col sm:flex-row gap-6 relative">
           {/* Like + Favourite Buttons */}
