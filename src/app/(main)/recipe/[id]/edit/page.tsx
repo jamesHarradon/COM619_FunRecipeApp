@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Navbar from '../../../components/Navbar';
 import Image from 'next/image';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
@@ -187,7 +186,6 @@ export default function EditRecipePage() {
   if (status === 'loading' || loading) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
         <h2>Loading...</h2>
       </div>
     );
@@ -196,7 +194,6 @@ export default function EditRecipePage() {
   if (unauthorized) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
         <h2>You do not have permission to edit this recipe.</h2>
         <button
           onClick={() => router.push(`/recipe/${id}`)}
@@ -220,7 +217,6 @@ export default function EditRecipePage() {
   if (!recipe) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
         <h2>Recipe not found</h2>
       </div>
     );
@@ -234,7 +230,6 @@ export default function EditRecipePage() {
         color: 'var(--foreground)',
       }}
     >
-      <Navbar />
       <main
         style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
       >

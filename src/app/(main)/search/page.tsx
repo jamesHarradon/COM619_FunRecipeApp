@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import NavBar from '../components/Navbar';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -201,7 +200,6 @@ export default function FindRecipes() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <NavBar />
       <main className="max-w-6xl mx-auto p-6">
         {/* Search + Filters */}
         <div className="bg-[var(--colour1)] p-4 rounded-lg shadow-sm mb-6">
