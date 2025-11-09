@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Lobster, Geist_Mono, Dancing_Script } from 'next/font/google';
 import './globals.css';
 import Providers from './components/Providers';
+import { ThemeProvider } from './theme';
 
 const lobster = Lobster({
   variable: '--font-lobster',
@@ -34,7 +35,9 @@ export default function RootLayout({
       <body
         className={`${lobster.variable} ${geistMono.variable} ${dancingScript.variable} antialiased`}
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <ThemeProvider>{children}</ThemeProvider>
+        </Providers>
       </body>
     </html>
   );

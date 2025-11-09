@@ -1,37 +1,41 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '../../lib/mongoose';
 import { User } from '../../models/User';
+import { Recipe } from '../../models/Recipe';
 import bcrypt from 'bcryptjs';
-import { getServerSession } from 'next-auth/next';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/route';
 
-/**
- * Conver the Data URL (data:[<media-type>][;base64],<data>)
- * and return the data and content type.
- */
-
+/* ============================================
+   Parse Base64 Image
+============================================ */
 function parseImageField(profileImage: any) {
   if (!profileImage) return undefined;
+
   if (typeof profileImage === 'string') {
     const match = profileImage.match(/^data:(.+);base64,(.+)$/);
     if (match) {
-      const contentType = match[1];
-      const data = Buffer.from(match[2], 'base64');
-      return { data, contentType };
+      return {
+        contentType: match[1],
+        data: Buffer.from(match[2], 'base64'),
+      };
     }
     return undefined;
   }
+
   if (profileImage.data && profileImage.contentType) {
-    const data = Buffer.from(profileImage.data, 'base64');
-    return { data, contentType: profileImage.contentType };
+    return {
+      data: Buffer.from(profileImage.data, 'base64'),
+      contentType: profileImage.contentType,
+    };
   }
+
   return undefined;
 }
 
-/**
- * Support GET Parameters
- * 1 - username: Get a user with a specific username
- */
-
+/* ============================================
+   GET
+============================================ */
 export async function GET(req: Request) {
   await connectToDatabase();
   const url = new URL(req.url);
@@ -44,19 +48,22 @@ export async function GET(req: Request) {
 
     const out: any = { ...user };
     delete out.passwordHash;
+
     if (out.profileImage?.data) {
       out.profileImage = {
         contentType: out.profileImage.contentType,
         data: out.profileImage.data.toString('base64'),
       };
     }
+
     return NextResponse.json(out);
   }
 
   const users = await User.find().sort({ createdAt: -1 }).lean();
-  const safe = users.map((u: any) => {
+  const safe = users.map((u) => {
     const copy: any = { ...u };
     delete copy.passwordHash;
+
     if (copy.profileImage?.data) {
       copy.profileImage = {
         contentType: copy.profileImage.contentType,
@@ -65,19 +72,19 @@ export async function GET(req: Request) {
     }
     return copy;
   });
+
   return NextResponse.json(safe);
 }
 
-/**
- * Support POST Parameters
- * The entire JSON object
- */
-
+/* ============================================
+   POST - Register
+============================================ */
 export async function POST(req: Request) {
   try {
     await connectToDatabase();
     const body = await req.json();
     const { username, password, theme, preferredUnits, profileImage } = body;
+
     if (!username || !password)
       throw new Error('username and password required');
 
@@ -85,7 +92,7 @@ export async function POST(req: Request) {
     if (exists) throw new Error('Username already exists');
 
     const salt = await bcrypt.genSalt(10);
-    const hash = await bcrypt.hash(password, salt);
+    const hash = await bcrypt.hash(body.password, salt);
     const image = parseImageField(profileImage);
 
     const created = await User.create({
@@ -98,6 +105,7 @@ export async function POST(req: Request) {
 
     const out: any = { ...created.toObject() };
     delete out.passwordHash;
+
     if (out.profileImage?.data)
       out.profileImage.data = out.profileImage.data.toString('base64');
 
@@ -107,15 +115,14 @@ export async function POST(req: Request) {
   }
 }
 
-/**
- * Support PUT Parameters
- * 1 - username: The username to update
- */
-
+/* ============================================
+   PUT - Update user
+============================================ */
 export async function PUT(req: Request) {
   try {
     await connectToDatabase();
-    const session = await getServerSession();
+
+    const session = await getServerSession(authOptions);
     if (!session?.user?.username)
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -127,50 +134,84 @@ export async function PUT(req: Request) {
         { status: 400 },
       );
 
+    // Only allow the logged-in user to update themselves
     if (session.user.username !== username)
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const body = await req.json();
     const update: any = { ...body };
+
+    const oldUser = (await User.findOne({ username }).lean()) as any;
+    if (!oldUser)
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+
+    const oldUsername = oldUser.username;
+
+    // --- Password update ---
     if (body.password) {
       const salt = await bcrypt.genSalt(10);
       update.passwordHash = await bcrypt.hash(body.password, salt);
       delete update.password;
     }
+
+    // --- Profile image ---
     if (body.profileImage)
       update.profileImage = parseImageField(body.profileImage);
 
+    // --- Update the user ---
     const updated = await User.findOneAndUpdate({ username }, update, {
       new: true,
     }).lean();
+
     if (!updated)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
+    // ✅ If username changed, update *all recipes*
+    if (body.username && body.username !== oldUsername) {
+      // 1. Update recipe authors
+      await Recipe.updateMany(
+        { authorUsername: oldUsername },
+        { $set: { authorUsername: body.username } },
+      );
+
+      // 2. Update comments authored by the user
+      await Recipe.updateMany(
+        { 'comments.username': oldUsername },
+        {
+          $set: {
+            'comments.$[elem].username': body.username,
+          },
+        },
+        { arrayFilters: [{ 'elem.username': oldUsername }] },
+      );
+    }
+
     const out: any = { ...updated };
     delete out.passwordHash;
+
     if (out.profileImage?.data)
       out.profileImage.data = out.profileImage.data.toString('base64');
 
     return NextResponse.json(out);
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 400 });
+    return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
 
-/**
- * Support DELETE Parameters
- * 1 - username: The username to delete
- */
-
+/* ============================================
+   DELETE
+============================================ */
 export async function DELETE(req: Request) {
   try {
     await connectToDatabase();
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
+
     if (!session?.user?.username)
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const url = new URL(req.url);
     const username = url.searchParams.get('username');
+
     if (!username)
       return NextResponse.json(
         { error: 'Missing username param' },

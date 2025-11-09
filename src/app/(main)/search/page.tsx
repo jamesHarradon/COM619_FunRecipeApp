@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -37,7 +37,7 @@ export default function FindRecipes() {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
 
-  async function fetchRecipes() {
+  const fetchRecipes = useCallback(async () => {
     setLoading(true);
     try {
       const url = new URL(`/api/recipe`, window.location.origin);
@@ -96,7 +96,7 @@ export default function FindRecipes() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [search, difficulty, cost, time, sortBy, order, session?.user?.username]);
 
   useEffect(() => {
     fetchRecipes();
