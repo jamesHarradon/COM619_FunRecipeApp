@@ -172,7 +172,7 @@ const Navbar: React.FC = () => {
               </div>
             )}
           </>
-        ) : status === 'loading' ? (
+        ) : status === 'loading' ? null : (
           <Image
             src="/images/default-avatar.png"
             onClick={() => router.push('/login')}
@@ -182,7 +182,7 @@ const Navbar: React.FC = () => {
             className="h-12 w-12 rounded-full object-cover"
             priority
           />
-        ) : null}
+        )}
       </div>
     </nav>
   );
