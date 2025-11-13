@@ -11,7 +11,11 @@
     "test": "jest --detectOpenHandles",
     "format": "prettier --write .",
     "type-check": "tsc --noEmit",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "test:e2e": "start-server-and-test dev http://localhost:3000 cypress:run",
+    "test:e2e:headed": "start-server-and-test dev http://localhost:3000 cypress:open"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
@@ -28,11 +32,13 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/cypress": "^0.1.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.7.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
     "@types/supertest": "^6.0.3",
+    "cypress": "^15.6.0",
     "eslint": "^9.37.0",
     "eslint-config-next": "^15.5.4",
     "eslint-config-prettier": "^10.1.8",
@@ -42,6 +48,7 @@
     "lint-staged": "^15.5.2",
     "mongodb-memory-server": "^10.2.3",
     "prettier": "^3.6.2",
+    "start-server-and-test": "^2.1.2",
     "supertest": "^7.1.4",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.5",
