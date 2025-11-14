@@ -48,9 +48,9 @@ describe('Recipe API with authentication', () => {
       const res = await POST(req);
       const body = await res.json();
 
-      expect(res.status).toBe(201);
-      expect(body.title).toBe('Pizza');
-      expect(body.authorUsername).toBe(sessionUser.username);
+      expect(res.status).to.equal(201);
+      expect(body.title).to.equal('Pizza');
+      expect(body.authorUsername).to.equal(sessionUser.username);
     });
 
     it('should reject creation when not authenticated', async () => {
@@ -61,7 +61,7 @@ describe('Recipe API with authentication', () => {
       } as any;
 
       const res = await POST(req);
-      expect(res.status).toBe(401);
+      expect(res.status).to.equal(401);
     });
   });
 
@@ -110,8 +110,8 @@ describe('Recipe API with authentication', () => {
       const req = { url: 'http://localhost/api/recipe' } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(Array.isArray(body)).toBe(true);
-      expect(body.length).toBe(3);
+      expect(Array.isArray(body)).to.equal(true);
+      expect(body.length).to.equal(3);
     });
 
     it('should get recipe by ID', async () => {
@@ -122,7 +122,7 @@ describe('Recipe API with authentication', () => {
 
       const res = await GET(req);
       const body = await res.json();
-      expect(body.title).toBe('Burger');
+      expect(body.title).to.equal('Burger');
     });
 
     // ================================
@@ -132,24 +132,24 @@ describe('Recipe API with authentication', () => {
       const req = { url: 'http://localhost/api/recipe?search=Soup' } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBe(1);
-      expect(body[0].title).toBe('Soup');
+      expect(body.length).to.equal(1);
+      expect(body[0].title).to.equal('Soup');
     });
 
     it('should filter by difficulty', async () => {
       const req = { url: 'http://localhost/api/recipe?difficulty=Hard' } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBe(1);
-      expect(body[0].title).toBe('Steak');
+      expect(body.length).to.equal(1);
+      expect(body[0].title).to.equal('Steak');
     });
 
     it('should filter by author', async () => {
       const req = { url: 'http://localhost/api/recipe?author=chef' } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBe(1);
-      expect(body[0].authorUsername).toBe('chef');
+      expect(body.length).to.equal(1);
+      expect(body[0].authorUsername).to.equal('chef');
     });
 
     it('should filter by min_cost and max_cost', async () => {
@@ -158,8 +158,8 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBe(1);
-      expect(body[0].title).toBe('Burger');
+      expect(body.length).to.equal(1);
+      expect(body[0].title).to.equal('Burger');
     });
 
     it('should filter by min_time and max_time', async () => {
@@ -168,8 +168,8 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body.length).toBe(1);
-      expect(body[0].title).toBe('Burger');
+      expect(body.length).to.equal(1);
+      expect(body[0].title).to.equal('Burger');
     });
 
     it('should sort by estimatedIngredientCost ascending', async () => {
@@ -178,9 +178,9 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body[0].title).toBe('Soup');
-      expect(body[1].title).toBe('Burger');
-      expect(body[2].title).toBe('Steak');
+      expect(body[0].title).to.equal('Soup');
+      expect(body[1].title).to.equal('Burger');
+      expect(body[2].title).to.equal('Steak');
     });
 
     it('should sort by timeEstimate descending', async () => {
@@ -189,9 +189,9 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res = await GET(req);
       const body = await res.json();
-      expect(body[0].title).toBe('Steak');
-      expect(body[1].title).toBe('Burger');
-      expect(body[2].title).toBe('Soup');
+      expect(body[0].title).to.equal('Steak');
+      expect(body[1].title).to.equal('Burger');
+      expect(body[2].title).to.equal('Soup');
     });
   });
 
@@ -214,7 +214,7 @@ describe('Recipe API with authentication', () => {
 
       const res = await PUT(req);
       const body = await res.json();
-      expect(body.title).toBe('New Name');
+      expect(body.title).to.equal('New Name');
     });
 
     it('should reject update if not authenticated', async () => {
@@ -233,7 +233,7 @@ describe('Recipe API with authentication', () => {
       } as any;
 
       const res = await PUT(req);
-      expect(res.status).toBe(401);
+      expect(res.status).to.equal(401);
     });
 
     it('should reject update if not owner', async () => {
@@ -250,7 +250,7 @@ describe('Recipe API with authentication', () => {
       } as any;
 
       const res = await PUT(req);
-      expect(res.status).toBe(403);
+      expect(res.status).to.equal(403);
     });
   });
 
@@ -271,7 +271,7 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res = await DELETE(req);
       const body = await res.json();
-      expect(body.success).toBe(true);
+      expect(body.success).to.equal(true);
     });
 
     it('should reject delete if not authenticated', async () => {
@@ -288,7 +288,7 @@ describe('Recipe API with authentication', () => {
         url: `http://localhost/api/recipe?id=${recipe._id}`,
       } as any;
       const res = await DELETE(req);
-      expect(res.status).toBe(401);
+      expect(res.status).to.equal(401);
     });
 
     it('should reject delete if not owner', async () => {
@@ -303,7 +303,7 @@ describe('Recipe API with authentication', () => {
         url: `http://localhost/api/recipe?id=${recipe._id}`,
       } as any;
       const res = await DELETE(req);
-      expect(res.status).toBe(403);
+      expect(res.status).to.equal(403);
     });
   });
 
@@ -324,7 +324,7 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res1 = await PATCH(likeReq);
       const body1 = await res1.json();
-      expect(body1.likes).toBe(1);
+      expect(body1.likes).to.equal(1);
 
       // UNLIKE
       const unlikeReq = {
@@ -332,7 +332,7 @@ describe('Recipe API with authentication', () => {
       } as any;
       const res2 = await PATCH(unlikeReq);
       const body2 = await res2.json();
-      expect(body2.likes).toBe(0);
+      expect(body2.likes).to.equal(0);
     });
 
     it('should reject invalid user', async () => {
@@ -346,7 +346,7 @@ describe('Recipe API with authentication', () => {
         url: `http://localhost/api/recipe?id=${recipe._id}&action=like&username=unknownUser`,
       } as any;
       const res = await PATCH(req);
-      expect(res.status).toBe(404);
+      expect(res.status).to.equal(404);
     });
   });
 });

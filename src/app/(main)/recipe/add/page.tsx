@@ -146,7 +146,6 @@ export default function AddRecipePage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
-      <Navbar />
       <main
         style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
       >
