@@ -10,6 +10,12 @@ jobs:
       security-events: write
       actions: read
 
+    env:
+      MONGODB_URI: mongodb://localhost:27017/cypress-test-db
+      NEXTAUTH_SECRET: test-secret
+      NEXTAUTH_URL: http://localhost:3000
+      NODE_ENV: development
+
     services:
       mongodb:
         image: mongo:7.0
@@ -47,9 +53,6 @@ jobs:
 
       - name: Populate test database
         run: npm run populate
-        env:
-          MONGODB_URI: mongodb://localhost:27017/cypress-test-db
-          NODE_ENV: development
 
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
@@ -59,11 +62,6 @@ jobs:
           wait-on: http://localhost:3000
           wait-on-timeout: 120
           browser: chrome
-        env:
-          MONGODB_URI: mongodb://localhost:27017/cypress-test-db
-          NEXTAUTH_SECRET: test-secret
-          NEXTAUTH_URL: http://localhost:3000
-          NODE_ENV: development
 
       - name: Upload Cypress screenshots
         if: failure()
