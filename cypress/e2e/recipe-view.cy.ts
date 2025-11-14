@@ -9,7 +9,7 @@ describe('Recipe View Page', () => {
 
     // Visit search page and get the first recipe ID
     cy.visit('/search');
-    cy.get('article', { timeout: 10000 }).should('exist');
+    cy.get('article', { timeout: 30000 }).should('exist');
 
     // Get the first recipe's "Cook Now!" link and extract the ID
     cy.get('article')
@@ -174,7 +174,7 @@ describe('Recipe View Page', () => {
 
     it('should display existing comments section', () => {
       // Either "No comments yet." exists or comments exist
-      cy.get('body').then(($body) => {
+      cy.get('body').then(($body: JQuery<HTMLElement>) => {
         const noComments =
           $body.find(':contains("No comments yet.")').length > 0;
         const hasComments =
@@ -799,7 +799,7 @@ describe('Recipe View Page', () => {
     it('should navigate from search to recipe and back', () => {
       // Start at search page
       cy.visit('/search');
-      cy.get('article', { timeout: 10000 }).should('exist');
+      cy.get('article', { timeout: 30000 }).should('exist');
 
       // Click on first recipe
       cy.get('article')

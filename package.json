@@ -12,10 +12,11 @@
     "format": "prettier --write .",
     "type-check": "tsc --noEmit",
     "prepare": "husky install",
-    "cypress:open": "cypress open",
-    "cypress:run": "cypress run",
-    "test:e2e": "start-server-and-test dev http://localhost:3000 cypress:run",
-    "test:e2e:headed": "start-server-and-test dev http://localhost:3000 cypress:open"
+    "cypress:populate": "dotenv -e .env.cypress npm run populate",
+    "cypress:start": "dotenv -e .env.cypress npm start",
+    "cypress:open": "npm run build && npm run cypress:populate && start-server-and-test cypress:start http://localhost:3000 'cypress open'",
+    "cypress:run": "npm run build && npm run cypress:populate && start-server-and-test cypress:start http://localhost:3000 'cypress run'",
+    "cypress:clean": "mongosh --eval 'db.getSiblingDB(\"cypress-test-db\").dropDatabase()'"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
@@ -38,7 +39,9 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
     "@types/supertest": "^6.0.3",
+    "cross-env": "^10.1.0",
     "cypress": "^15.6.0",
+    "dotenv-cli": "^11.0.0",
     "eslint": "^9.37.0",
     "eslint-config-next": "^15.5.4",
     "eslint-config-prettier": "^10.1.8",

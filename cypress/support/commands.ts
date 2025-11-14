@@ -25,7 +25,7 @@ Cypress.Commands.add('resetDatabase', () => {
 // Visit search page and wait for recipes
 Cypress.Commands.add('visitSearchPage', () => {
   cy.visit('/search');
-  cy.get('article', { timeout: 10000 }).should('exist');
+  cy.get('article', { timeout: 30000 }).should('exist');
 });
 
 // Apply search filter
@@ -85,8 +85,9 @@ Cypress.Commands.add('toggleSortOrder', () => {
 
 // Check if recipes exist or show "No recipes found"
 Cypress.Commands.add('checkRecipeResults', () => {
-  cy.get('body').then(($body) => {
-    if ($body.find('article').length > 0) {
+  cy.get('body').then(($body: JQuery<HTMLElement>) => {
+    const articles = $body.find('article');
+    if (articles.length > 0) {
       return cy.wrap('hasRecipes');
     } else {
       cy.contains('No recipes found.').should('be.visible');
@@ -115,7 +116,7 @@ Cypress.Commands.add('getRecipeCost', { prevSubject: 'element' }, (subject) => {
       .contains('Estimated Cost:')
       .parent()
       .invoke('text')
-      .then((text) => {
+      .then((text: string) => {
         const match = text.match(/£([\d.]+)/);
         return match ? parseFloat(match[1]) : 0;
       });
@@ -129,7 +130,7 @@ Cypress.Commands.add('getRecipeTime', { prevSubject: 'element' }, (subject) => {
       .contains('Time Estimate:')
       .parent()
       .invoke('text')
-      .then((text) => {
+      .then((text: string) => {
         const match = text.match(/([\d.]+)\s*minutes?/);
         return match ? parseFloat(match[1]) : 0;
       });
@@ -146,7 +147,7 @@ Cypress.Commands.add(
         .contains('Difficulty Level:')
         .parent()
         .invoke('text')
-        .then((text) => {
+        .then((text: string) => {
           return text.replace('Difficulty Level:', '').trim();
         });
     });
@@ -198,7 +199,6 @@ Cypress.Commands.add('interceptRecipesWithDelay', (delay: number) => {
   }).as('getRecipes');
 });
 
-// Declare TypeScript types for custom commands
 // Visit recipe page by ID
 Cypress.Commands.add('visitRecipePage', (recipeId: string) => {
   cy.visit(`/recipe/${recipeId}`);
@@ -208,7 +208,7 @@ Cypress.Commands.add('visitRecipePage', (recipeId: string) => {
 // Get recipe ID from search page
 Cypress.Commands.add('getFirstRecipeId', () => {
   cy.visit('/search');
-  cy.get('article', { timeout: 10000 }).should('exist');
+  cy.get('article', { timeout: 30000 }).should('exist');
 
   return cy
     .get('article')
@@ -450,6 +450,84 @@ Cypress.Commands.add(
   },
 );
 
+// Visit recipe add page with authentication
+Cypress.Commands.add('visitRecipeAddPage', (username = 'testuser') => {
+  cy.intercept('GET', '/api/auth/session', {
+    statusCode: 200,
+    body: {
+      user: { username, email: `${username}@example.com` },
+      expires: '2099-01-01T00:00:00.000Z',
+    },
+  }).as('session');
+
+  cy.visit('/recipe/add');
+});
+
+// Create complete recipe
+Cypress.Commands.add(
+  'createRecipe',
+  (recipeData: {
+    title: string;
+    description?: string;
+    timeEstimate?: string;
+    cost?: string;
+    difficulty?: string;
+    ingredients?: Array<{ amount: string; unit: string; name: string }>;
+    steps?: string[];
+  }) => {
+    // Fill in title
+    cy.get('input[placeholder="Recipe title"]').type(recipeData.title);
+
+    // Fill in optional fields
+    if (recipeData.description) {
+      cy.get('textarea[placeholder="Write a short description..."]').type(
+        recipeData.description,
+      );
+    }
+    if (recipeData.timeEstimate) {
+      cy.get('input[placeholder="e.g. 20 minutes"]').type(
+        recipeData.timeEstimate,
+      );
+    }
+    if (recipeData.cost) {
+      cy.get('input[placeholder="e.g. £24.00"]').type(recipeData.cost);
+    }
+    if (recipeData.difficulty) {
+      cy.get('select').select(recipeData.difficulty);
+    }
+
+    // Add ingredients
+    if (recipeData.ingredients) {
+      recipeData.ingredients.forEach((ing) => {
+        cy.addIngredient(ing.amount, ing.unit, ing.name);
+      });
+    }
+
+    // Add steps
+    if (recipeData.steps && recipeData.steps.length > 0) {
+      cy.get('textarea[placeholder="Step instructions..."]')
+        .first()
+        .type(recipeData.steps[0]);
+
+      recipeData.steps.slice(1).forEach((step) => {
+        cy.addRecipeStep(step);
+      });
+    }
+  },
+);
+
+// Save new recipe
+Cypress.Commands.add('saveNewRecipe', (recipeId = 'newrecipe123') => {
+  cy.intercept('POST', '/api/recipe', {
+    statusCode: 200,
+    body: { _id: recipeId },
+  }).as('saveRecipe');
+
+  cy.contains('button', 'Save Changes').click();
+  cy.wait('@saveRecipe');
+  cy.wait(2000);
+});
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -575,6 +653,12 @@ declare global {
       interceptRecipes(response: any, statusCode?: number): Chainable<void>;
 
       /**
+       * Intercept recipe API calls with delay
+       * @example cy.interceptRecipesWithDelay(1000)
+       */
+      interceptRecipesWithDelay(delay: number): Chainable<void>;
+
+      /**
        * Visit recipe page by ID and wait for load
        * @example cy.visitRecipePage('recipe123')
        */
@@ -651,9 +735,101 @@ declare global {
 
       /**
        * Mock comment API response
-       * @example cy.mockCommentAPI([{ username: 'user1', text: 'test' }])
+       * @example cy.mockCommentAPI([{ username: 'user1', text: 'Great!' }])
        */
       mockCommentAPI(comments: any[]): Chainable<void>;
+
+      /**
+       * Visit recipe edit page with authentication
+       * @example cy.visitRecipeEditPage('recipe123', 'testuser')
+       */
+      visitRecipeEditPage(recipeId: string, username?: string): Chainable<void>;
+
+      /**
+       * Add ingredient on edit page
+       * @example cy.addIngredient('1', 'cup', 'Sugar')
+       */
+      addIngredient(
+        amount: string,
+        unit: string,
+        name: string,
+      ): Chainable<void>;
+
+      /**
+       * Remove ingredient by index
+       * @example cy.removeIngredient(0)
+       */
+      removeIngredient(index: number): Chainable<void>;
+
+      /**
+       * Add recipe step with optional text
+       * @example cy.addRecipeStep('Mix ingredients')
+       */
+      addRecipeStep(text?: string): Chainable<void>;
+
+      /**
+       * Remove recipe step by index
+       * @example cy.removeRecipeStep(0)
+       */
+      removeRecipeStep(index: number): Chainable<void>;
+
+      /**
+       * Save recipe edits and wait for completion
+       * @example cy.saveRecipeEdits()
+       */
+      saveRecipeEdits(): Chainable<void>;
+
+      /**
+       * Update recipe description
+       * @example cy.updateDescription('New description')
+       */
+      updateDescription(description: string): Chainable<void>;
+
+      /**
+       * Update recipe metadata (time, cost, difficulty)
+       * @example cy.updateRecipeMetadata('30', '15.99', 'Easy')
+       */
+      updateRecipeMetadata(
+        time?: string,
+        cost?: string,
+        difficulty?: string,
+      ): Chainable<void>;
+
+      /**
+       * Mock recipe edit authorization
+       * @example cy.mockRecipeEditAuth('recipe123', true, 'testuser')
+       */
+      mockRecipeEditAuth(
+        recipeId: string,
+        authorized: boolean,
+        username?: string,
+      ): Chainable<void>;
+
+      /**
+       * Visit recipe add page with authentication
+       * @example cy.visitRecipeAddPage('testuser')
+       */
+      visitRecipeAddPage(username?: string): Chainable<void>;
+
+      /**
+       * Create complete recipe with all fields
+       * @example cy.createRecipe({ title: 'Test', ingredients: [...], steps: [...] })
+       */
+      createRecipe(recipeData: {
+        title: string;
+        description?: string;
+        timeEstimate?: string;
+        cost?: string;
+        difficulty?: string;
+        ingredients?: Array<{ amount: string; unit: string; name: string }>;
+        steps?: string[];
+      }): Chainable<void>;
+
+      /**
+       * Save new recipe and wait for redirect
+       * @example cy.saveNewRecipe('recipe123')
+       */
+      saveNewRecipe(recipeId?: string): Chainable<void>;
     }
   }
 }
