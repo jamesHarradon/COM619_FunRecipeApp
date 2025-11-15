@@ -1,9 +1,14 @@
 import React, {useState} from 'react';
 import { useRouter } from 'next/navigation';
+import { useUserData } from '../hooks/useUserData';
+import { useSession, signOut } from 'next-auth/react';
+import Image from 'next/image';
 
 const ProfileDropdown: React.FC = () => {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { userData } = useUserData();
+  const { data: session, status } = useSession();
 
   const toggleDropdown = () => {
     setIsDropdownOpen(prev => !prev);
@@ -19,24 +24,32 @@ const ProfileDropdown: React.FC = () => {
     e.currentTarget.style.backgroundColor = color;
   };
 
+  const handleSignOut = async () => {
+    await signOut({ redirect: false });
+    router.push('/login'); // redirect after logout
+  };
+
   return (
-    <div style={{ position: 'relative' }}> 
+    <div style={{ position: 'relative' }}>
+      { status === 'authenticated' && session ? (
+      <>
       {/* Profile Avatar / Toggle Button */}
       <div
-        onClick={toggleDropdown}
         style={{
           width: '48px',
           height: '48px',
           borderRadius: '50%',
           backgroundColor: '#777',
           cursor: 'pointer',
-        }}
-      >
-        <img
-          src="/images/avatar.jpg"
-          alt="Avatar preview"
-          style={{ height: '48px', width: '48px', borderRadius: '50%', objectFit: 'cover' }}
-        />
+        }}>
+          <Image
+              src={(userData as any)?.imageUrl || '/images/default-avatar.png'}
+              onClick={toggleDropdown}
+              width={48}
+              height={48}
+              alt="User avatar"
+              className="h-12 w-12 rounded-full object-cover"
+            />
       </div>
 
       {/* The Dropdown Menu */}
@@ -61,21 +74,20 @@ const ProfileDropdown: React.FC = () => {
               }}
             >
               <img
-                src="/images/avatar.jpg" // Smaller avatar inside dropdown
+                src={(userData as any)?.imageUrl || '/images/default-avatar.png'} // Smaller avatar inside dropdown
                 alt="User Avatar"
                 style={{ height: '100%', width: '100%', objectFit: 'cover' }}
               />
             </div>
             <span style={{ color: 'var(--default-font-color)', fontSize: '16px', fontWeight: 500 }}>
-              James Harradon  {/* TODO: Change this to access the name of the user logged in via the session auth
-              and it pass it as a parameter from the NavBar */}
+              {session.user.username}
             </span>
           </div>
           <button
             style={dropdownItemStyle}
             onMouseEnter={(e) => onHover(e, 'var(--background-elevated)')}
             onMouseLeave={(e) => onHover(e, 'var(--background)')}
-            onClick={() => handleMenuItemClick('/settings')}
+            onClick={() => handleMenuItemClick('/my-recipes-page')}
           >
             My Recipes
           </button>
@@ -83,7 +95,7 @@ const ProfileDropdown: React.FC = () => {
             style={dropdownItemStyle}
             onMouseEnter={(e) => onHover(e, 'var(--background-elevated)')}
             onMouseLeave={(e) => onHover(e, 'var(--background)')}
-            onClick={() => handleMenuItemClick('/settings')}
+            onClick={() => handleMenuItemClick('/account')}
           >
             Settings
           </button>
@@ -101,10 +113,26 @@ const ProfileDropdown: React.FC = () => {
             style={{ ...dropdownItemStyle, color: '#f55' }}
             onMouseEnter={(e) => onHover(e, 'var(--background-elevated)')}
             onMouseLeave={(e) => onHover(e, 'var(--background)')}
-            onClick={() => handleMenuItemClick('/logout')} 
+            onClick={handleSignOut} 
           >
             Sign Out
           </button>
+        </div>
+      )}
+      </>
+      ) : status === 'loading' ?  null : (
+        <div
+         style={{
+          cursor: 'pointer',
+        }}>
+          <Image
+            src="/images/default-avatar.png"
+            onClick={() => router.push('/login')}
+            width={48}
+            height={48}
+            alt="Default avatar"
+            className="h-12 w-12 rounded-full object-cover"
+          />
         </div>
       )}
     </div>

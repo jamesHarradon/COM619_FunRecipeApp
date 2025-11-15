@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserData } from '../hooks/useUserData';
 import { useSession, signOut } from 'next-auth/react';
+import ProfileDropdown from './ProfileDropdown';
 import Image from 'next/image';
 
 const Navbar: React.FC = () => {
@@ -76,75 +77,8 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Right Side - Profile Placeholder */}
-      <div
-        style={{
-          position: 'relative',
-          width: '48px',
-          height: '48px',
-          cursor: 'pointer',
-        }}
-      >
-        {status === 'authenticated' && session ? (
-          <>
-            <Image
-              src={(userData as any)?.imageUrl || '/images/default-avatar.png'}
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              width={48}
-              height={48}
-              alt="User avatar"
-              className="h-12 w-12 rounded-full object-cover"
-            />
-            {dropdownOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  right: '0',
-                  top: '70px',
-                  minWidth: '200px',
-                  marginRight: '0px',
-                  background: 'var(--colour1)',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 8px rgba(87, 87, 87, 0.2)',
-                  zIndex: 50,
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    padding: '12px',
-                    borderBottom: '1px solid #333',
-                    color: 'var(--foreground)',
-                    fontWeight: 600,
-                  }}
-                >
-                  {session.user.username}
-                </div>
-                <DropdownButton onClick={() => handleRedirect('/my-recipes')}>
-                  My Recipes
-                </DropdownButton>
-                <DropdownButton onClick={() => handleRedirect('/account')}>
-                  Settings
-                </DropdownButton>
-                <DropdownButton onClick={() => handleRedirect('/favourites')}>
-                  Favourites
-                </DropdownButton>
-                <DropdownButton onClick={handleSignOut} red>
-                  Sign Out
-                </DropdownButton>
-              </div>
-            )}
-          </>
-        ) : status === 'loading' ? null : (
-          // Show default avatar for guests, redirect to login on click
-          <Image
-            src="/images/default-avatar.png"
-            onClick={() => router.push('/login')}
-            width={48}
-            height={48}
-            alt="Default avatar"
-            className="h-12 w-12 rounded-full object-cover"
-          />
-        )}
+      <div>
+        <ProfileDropdown/>
       </div>
     </nav>
   );
