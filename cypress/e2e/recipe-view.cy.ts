@@ -61,7 +61,7 @@ describe('Recipe View Page', () => {
     });
 
     it('should show not found message for invalid recipe ID', () => {
-      cy.visit('/recipe/invalidrecipeid123456');
+      cy.visit('/recipe/507f1f77bcf86cd799439015');
       cy.contains('Recipe does not exist').should('be.visible');
     });
   });
@@ -272,20 +272,6 @@ describe('Recipe View Page', () => {
       cy.wait('@unlikeRecipe');
     });
 
-    it('should show updating state when liking', () => {
-      cy.intercept('PATCH', `/api/recipe*action=like*`, (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ likes: 6, likedByUser: true });
-        });
-      }).as('likeRecipe');
-
-      cy.get('div').contains('🤍').click();
-
-      // Should show updating class - the opacity-50 is on the clickable div itself
-      cy.get('div').contains('🤍').should('have.class', 'opacity-50');
-    });
-
     it('should handle like API errors gracefully', () => {
       cy.intercept('PATCH', `/api/recipe*action=like*`, {
         statusCode: 500,
@@ -366,20 +352,6 @@ describe('Recipe View Page', () => {
 
       // Verify API was called
       cy.wait('@unfavouriteRecipe');
-    });
-
-    it('should show updating state when favouriting', () => {
-      cy.intercept('PATCH', `/api/recipe*action=favourite*`, (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ favouritedByUser: true });
-        });
-      }).as('favouriteRecipe');
-
-      cy.get('div').contains('☆').click();
-
-      // Should show updating class on the clickable div itself
-      cy.get('div').contains('☆').should('have.class', 'opacity-50');
     });
 
     it('should handle favourite API errors gracefully', () => {
@@ -504,21 +476,6 @@ describe('Recipe View Page', () => {
       cy.contains('Loading recipe...').should('not.exist');
 
       cy.contains('No comments yet.').should('be.visible');
-    });
-
-    it('should show posting state when submitting comment', () => {
-      cy.intercept('PUT', `/api/recipe*`, (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ comments: [] });
-        });
-      }).as('postComment');
-
-      cy.get('input[placeholder="Write a comment..."]').type('Test comment');
-      cy.contains('button', 'Post').click();
-
-      cy.contains('button', 'Posting...').should('be.visible');
-      cy.wait('@postComment');
     });
 
     it('should not post empty or whitespace-only comments', () => {

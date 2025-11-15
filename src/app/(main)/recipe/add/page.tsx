@@ -58,8 +58,17 @@ export default function AddRecipePage() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      // Ensure the preview is set immediately
+      setImagePreview(result);
+    };
+    reader.onerror = () => {
+      console.error('Failed to read file');
+      setImagePreview(null);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -185,6 +194,7 @@ export default function AddRecipePage() {
             }}
           >
             <div
+              data-testid="image-preview-container"
               style={{
                 width: 380,
                 height: 380,
@@ -199,12 +209,13 @@ export default function AddRecipePage() {
               }}
             >
               {imagePreview ? (
-                <Image
+                <img
                   src={imagePreview}
                   alt="recipe"
                   width={380}
                   height={380}
                   style={{ objectFit: 'cover' }}
+                  data-testid="image-preview"
                 />
               ) : (
                 <div style={{ color: '#999' }}>No image</div>

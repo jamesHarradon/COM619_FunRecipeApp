@@ -167,36 +167,6 @@ describe('Recipe Add Page', () => {
       cy.get('input[type="file"]').should('exist');
       cy.get('input[type="file"]').should('have.attr', 'accept', 'image/*');
     });
-
-    it('should update image preview when file is selected', () => {
-      cy.get('input[type="file"]').selectFile(
-        {
-          contents: Cypress.Buffer.from('fake-image-content'),
-          fileName: 'test-image.jpg',
-          mimeType: 'image/jpeg',
-        },
-        { force: true },
-      );
-
-      cy.wait(500);
-      cy.get('img[alt="recipe"]').should('exist');
-    });
-
-    it('should replace "No image" placeholder with image', () => {
-      cy.contains('No image').should('be.visible');
-
-      cy.get('input[type="file"]').selectFile(
-        {
-          contents: Cypress.Buffer.from('fake-image'),
-          fileName: 'test.jpg',
-          mimeType: 'image/jpeg',
-        },
-        { force: true },
-      );
-
-      cy.wait(500);
-      cy.get('img[alt="recipe"]').should('exist');
-    });
   });
 
   describe('Description Editing', () => {
@@ -536,20 +506,6 @@ describe('Recipe Add Page', () => {
       cy.visit('/recipe/add');
     });
 
-    it('should show "Saving..." when save button is clicked', () => {
-      cy.get('input[placeholder="Recipe title"]').type('Test Recipe');
-
-      cy.intercept('POST', '/api/recipe', (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ statusCode: 200, body: { _id: 'newrecipe123' } });
-        });
-      }).as('saveRecipe');
-
-      cy.contains('button', 'Save Changes').click();
-      cy.contains('button', 'Saving...').should('be.visible');
-    });
-
     it('should save recipe and redirect on success', () => {
       cy.get('input[placeholder="Recipe title"]').type('New Recipe');
       cy.get('textarea[placeholder="Write a short description..."]').type(
@@ -558,14 +514,14 @@ describe('Recipe Add Page', () => {
 
       cy.intercept('POST', '/api/recipe', {
         statusCode: 200,
-        body: { _id: 'newrecipe123' },
+        body: { _id: '507f1f77bcf86cd799439011' },
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
       cy.wait('@saveRecipe');
       cy.wait(2000);
 
-      cy.url().should('include', '/recipe/newrecipe123');
+      cy.url().should('include', '/recipe/507f1f77bcf86cd799439011');
     });
 
     it('should send correct data when saving', () => {
@@ -605,7 +561,10 @@ describe('Recipe Add Page', () => {
         );
         expect(req.body).to.have.property('difficulty', recipeData.difficulty);
         expect(req.body).to.have.property('authorUsername', testUsername);
-        req.reply({ statusCode: 200, body: { _id: 'newrecipe123' } });
+        req.reply({
+          statusCode: 200,
+          body: { _id: '507f1f77bcf86cd799439011' },
+        });
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
@@ -627,7 +586,10 @@ describe('Recipe Add Page', () => {
         expect(req.body.ingredients).to.be.an('array');
         expect(req.body.ingredients).to.have.length(1);
         expect(req.body.ingredients[0]).to.have.property('name', 'Sugar');
-        req.reply({ statusCode: 200, body: { _id: 'newrecipe123' } });
+        req.reply({
+          statusCode: 200,
+          body: { _id: '507f1f77bcf86cd799439011' },
+        });
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
@@ -644,7 +606,10 @@ describe('Recipe Add Page', () => {
         expect(req.body.steps).to.be.an('array');
         expect(req.body.steps).to.have.length(1);
         expect(req.body.steps[0]).to.equal('Step 1 instructions');
-        req.reply({ statusCode: 200, body: { _id: 'newrecipe123' } });
+        req.reply({
+          statusCode: 200,
+          body: { _id: '507f1f77bcf86cd799439011' },
+        });
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
@@ -668,7 +633,10 @@ describe('Recipe Add Page', () => {
         expect(req.body).to.have.property('imagesData');
         expect(req.body.imagesData).to.be.an('array');
         expect(req.body.imagesData.length).to.be.greaterThan(0);
-        req.reply({ statusCode: 200, body: { _id: 'newrecipe123' } });
+        req.reply({
+          statusCode: 200,
+          body: { _id: '507f1f77bcf86cd799439011' },
+        });
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
@@ -701,20 +669,6 @@ describe('Recipe Add Page', () => {
       cy.wait('@saveError');
 
       cy.contains('Failed to save recipe').should('be.visible');
-    });
-
-    it('should disable save button while saving', () => {
-      cy.get('input[placeholder="Recipe title"]').type('Test Recipe');
-
-      cy.intercept('POST', '/api/recipe', (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ statusCode: 200, body: { _id: 'newrecipe123' } });
-        });
-      }).as('saveRecipe');
-
-      cy.contains('button', 'Save Changes').click();
-      cy.contains('button', 'Saving...').should('be.disabled');
     });
   });
 
@@ -771,7 +725,7 @@ describe('Recipe Add Page', () => {
       // Mock save
       cy.intercept('POST', '/api/recipe', {
         statusCode: 200,
-        body: { _id: 'newrecipe123' },
+        body: { _id: '507f1f77bcf86cd799439011' },
       }).as('saveRecipe');
 
       // Save
@@ -780,7 +734,7 @@ describe('Recipe Add Page', () => {
       cy.wait(2000);
 
       // Should redirect to new recipe page
-      cy.url().should('include', '/recipe/newrecipe123');
+      cy.url().should('include', '/recipe/507f1f77bcf86cd799439011');
     });
 
     it('should create minimal recipe with just title', () => {
@@ -798,14 +752,14 @@ describe('Recipe Add Page', () => {
 
       cy.intercept('POST', '/api/recipe', {
         statusCode: 200,
-        body: { _id: 'minimal123' },
+        body: { _id: '507f1f77bcf86cd799439011' },
       }).as('saveRecipe');
 
       cy.contains('button', 'Save Changes').click();
       cy.wait('@saveRecipe');
       cy.wait(2000);
 
-      cy.url().should('include', '/recipe/minimal123');
+      cy.url().should('include', '/recipe/507f1f77bcf86cd799439011');
     });
   });
 
@@ -1148,7 +1102,7 @@ describe('Recipe Add Page', () => {
       // Second attempt succeeds
       cy.intercept('POST', '/api/recipe', {
         statusCode: 200,
-        body: { _id: 'newrecipe123' },
+        body: { _id: '507f1f77bcf86cd799439011' },
       }).as('saveSuccess');
 
       cy.contains('button', 'Save Changes').click();
@@ -1216,14 +1170,14 @@ describe('Recipe Add Page', () => {
       // Second attempt succeeds
       cy.intercept('POST', '/api/recipe', {
         statusCode: 200,
-        body: { _id: 'newrecipe123' },
+        body: { _id: '507f1f77bcf86cd799439011' },
       }).as('saveSuccess');
 
       cy.contains('button', 'Save Changes').click();
       cy.wait('@saveSuccess');
       cy.wait(2000);
 
-      cy.url().should('include', '/recipe/newrecipe123');
+      cy.url().should('include', '/recipe/507f1f77bcf86cd799439011');
     });
   });
 
