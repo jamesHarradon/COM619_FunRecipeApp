@@ -1,21 +1,10 @@
-name: Lint, Format, and Type Check
+name: Lint, Build, Test
 
 on: ['push', 'pull_request']
 
 jobs:
-  quality-check:
+  build-and-test:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-      actions: read
-
-    env:
-      MONGODB_URI: mongodb://localhost:27017/cypress-test-db
-      NEXTAUTH_SECRET: test-secret
-      NEXTAUTH_URL: http://localhost:3000
-      NODE_ENV: development
-
     services:
       mongodb:
         image: mongo:7.0
@@ -28,7 +17,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -39,21 +28,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: ESLint
+      - name: Lint code
         run: npm run lint
 
-      - name: Prettier
+      - name: Prettier format check
         run: npm run format
 
-      - name: Type Check
+      - name: Type check
         run: npm run type-check
 
+      # ---- Build without MongoDB ----
       - name: Build application
         run: npm run build
+        env:
+          NODE_ENV: production
 
+      # ---- Populate DB only at runtime ----
       - name: Populate test database
         run: npm run populate
+        env:
+          MONGODB_URI: mongodb://localhost:27017/cypress-test-db
+          NODE_ENV: development
 
+      # ---- Run Cypress tests ----
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
         with:
@@ -62,7 +59,13 @@ jobs:
           wait-on: http://localhost:3000
           wait-on-timeout: 120
           browser: chrome
+        env:
+          MONGODB_URI: mongodb://localhost:27017/cypress-test-db
+          NEXTAUTH_SECRET: test-secret
+          NEXTAUTH_URL: http://localhost:3000
+          NODE_ENV: development
 
+      # ---- Upload test artifacts ----
       - name: Upload Cypress screenshots
         if: failure()
         uses: actions/upload-artifact@v4
