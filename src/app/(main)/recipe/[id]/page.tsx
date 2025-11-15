@@ -220,7 +220,8 @@ export default function RecipePage() {
      COMMENT HANDLER
      ============================================================ */
   const handlePostComment = async () => {
-    if (!commentText.trim()) return;
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
 
     const username = session?.user?.username;
     if (!username) return router.push('/login');
@@ -237,7 +238,7 @@ export default function RecipePage() {
           credentials: 'include',
           body: JSON.stringify({
             action: 'comment',
-            text: commentText.trim(),
+            text: trimmed,
             username,
           }),
         },
@@ -247,11 +248,14 @@ export default function RecipePage() {
       if (!updated?.error) {
         setRecipe(updated);
         setCommentText('');
+      } else {
+        alert('Could not post comment.');
       }
     } catch (err) {
       console.error('Post comment error:', err);
       alert('Could not post comment.');
     } finally {
+      // Ensure posting state is cleared
       setPosting(false);
     }
   };

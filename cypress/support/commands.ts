@@ -517,16 +517,19 @@ Cypress.Commands.add(
 );
 
 // Save new recipe
-Cypress.Commands.add('saveNewRecipe', (recipeId = 'newrecipe123') => {
-  cy.intercept('POST', '/api/recipe', {
-    statusCode: 200,
-    body: { _id: recipeId },
-  }).as('saveRecipe');
+Cypress.Commands.add(
+  'saveNewRecipe',
+  (recipeId = '507f1f77bcf86cd799439011') => {
+    cy.intercept('POST', '/api/recipe', {
+      statusCode: 200,
+      body: { _id: recipeId },
+    }).as('saveRecipe');
 
-  cy.contains('button', 'Save Changes').click();
-  cy.wait('@saveRecipe');
-  cy.wait(2000);
-});
+    cy.contains('button', 'Save Changes').click();
+    cy.wait('@saveRecipe');
+    cy.wait(2000);
+  },
+);
 
 declare global {
   namespace Cypress {

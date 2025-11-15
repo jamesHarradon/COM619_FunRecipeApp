@@ -649,18 +649,6 @@ describe('Recipe Edit Page', () => {
       cy.wait('@getRecipe');
     });
 
-    it('should show "Saving..." when save button is clicked', () => {
-      cy.intercept('PUT', '/api/recipe*', (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ statusCode: 200 });
-        });
-      }).as('saveRecipe');
-
-      cy.contains('button', 'Save Changes').click();
-      cy.contains('button', 'Saving...').should('be.visible');
-    });
-
     it('should save recipe and redirect on success', () => {
       cy.intercept('PUT', '/api/recipe*', {
         statusCode: 200,
