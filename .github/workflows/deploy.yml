@@ -1,0 +1,53 @@
+name: CI & Deploy to Vercel
+
+on:
+  push:
+    branches:
+      - main   # or 'master' or whatever branch you deploy from
+  pull_request:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'   # or 20/18 – match your project
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        # or: npm install
+        # or: pnpm install / yarn install, depending on your project
+
+      # Optional: run lint/tests before deploy
+      - name: Run tests
+        run: |
+          npm run lint --if-present
+          npm test --if-present
+
+      - name: Build Next.js app
+        run: npm run build
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      # Deploy preview for non-main branches (e.g. PRs)
+      - name: Deploy Preview
+        if: github.ref != 'refs/heads/main'
+        run: vercel --token=$VERCEL_TOKEN --scope=$VERCEL_ORG_ID --yes --cwd=.
+
+      # Deploy production for main branch
+      - name: Deploy Production
+        if: github.ref == 'refs/heads/main'
+        run: vercel --prod --token=$VERCEL_TOKEN --scope=$VERCEL_ORG_ID --yes --cwd=.
