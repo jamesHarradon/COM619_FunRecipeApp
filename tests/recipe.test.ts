@@ -1,7 +1,10 @@
+/// <reference types="jest" />
+
 import { POST, GET, PUT, DELETE, PATCH } from '../src/app/api/recipe/route';
 import { Recipe } from '../src/app/models/Recipe';
 import { User } from '../src/app/models/User';
 import { getServerSession } from 'next-auth/next';
+import { expect, describe, it } from '@jest/globals';
 
 // Mock NextAuth session
 jest.mock('next-auth/next', () => ({

@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 import {
   POST as userPOST,
   GET as userGET,
