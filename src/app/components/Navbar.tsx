@@ -2,10 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUserData } from '../hooks/useUserData';
-import { useSession, signOut } from 'next-auth/react';
 import ProfileDropdown from './ProfileDropdown';
-import Image from 'next/image';
 
 const Navbar: React.FC = () => {
   const { data: session, status } = useSession();

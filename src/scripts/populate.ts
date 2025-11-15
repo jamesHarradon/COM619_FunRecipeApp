@@ -170,9 +170,10 @@ It looked impressive on the plate, but I felt it needed a stronger dressing or a
         },
       ],
     },
+  
     {
-      title: 'Modern Beef Stroganoff',
-      description: `This Modern Beef Stroganoff is a rich, comforting dish perfect for cozy dinners. Tender strips of beef are seared and simmered in a creamy mushroom and onion sauce, 
+      title: 'Classic Beef Stroganoff',
+      description: `This Classic Beef Stroganoff is a rich, comforting dish perfect for cozy dinners. Tender strips of beef are seared and simmered in a creamy mushroom and onion sauce, 
                 with a hint of Dijon mustard and a splash of white wine for depth. Served over egg noodles or rice, this dish is indulgent yet balanced, evoking a true homestyle classic.`,
       imageFile: 'BeefStroganoff.jpg',
       timeEstimate: '30 minutes',
