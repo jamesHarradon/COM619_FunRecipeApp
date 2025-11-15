@@ -41,6 +41,7 @@ jobs:
       - name: Build application
         run: npm run build
         env:
+          MONGODB_URI: mongodb://localhost:27017/cypress-test-db
           NODE_ENV: production
 
       # ---- Populate DB only at runtime ----
