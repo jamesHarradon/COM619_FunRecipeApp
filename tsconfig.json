@@ -16,6 +16,7 @@
     "jsx": "preserve",
     "incremental": true,
     "baseUrl": "src",
+    "types": ["jest", "node"],
     "plugins": [
       {
         "name": "next"

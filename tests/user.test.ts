@@ -5,6 +5,7 @@ import {
   DELETE as userDELETE,
 } from '../src/app/api/user/route';
 import { getServerSession } from 'next-auth/next';
+import { expect, describe, it } from '@jest/globals';
 
 jest.mock('next-auth/next', () => ({
   __esModule: true,
@@ -46,9 +47,9 @@ describe('User API', () => {
       const res = await userPOST(req);
       const body = await res.json();
 
-      expect(res.status).to.equal(201);
-      expect(body.username).to.equal('bob');
-      expect(body.passwordHash).to.be.undefined;
+      expect(res.status).toBe(201);
+      expect(body.username).toBe('bob');
+      expect(body.passwordHash).toBeUndefined();
     });
   });
 
@@ -61,14 +62,14 @@ describe('User API', () => {
       const res = await userGET(req);
       const body = await res.json();
 
-      expect(body.username).to.equal('alice');
-      expect(body.passwordHash).to.be.undefined;
+      expect(body.username).toBe('alice');
+      expect(body.passwordHash).toBeUndefined();
     });
 
     it('should return 404 for non-existent user', async () => {
       const req = { url: 'http://localhost/api/user?username=ghost' } as any;
       const res = await userGET(req);
-      expect(res.status).to.equal(404);
+      expect(res.status).toBe(404);
     });
   });
 
@@ -85,8 +86,8 @@ describe('User API', () => {
       const res = await userPUT(req);
       const body = await res.json();
 
-      expect(body.username).to.equal('alice');
-      expect(body.theme).to.equal('dark');
+      expect(body.username).toBe('alice');
+      expect(body.theme).toBe('dark');
     });
 
     it('should forbid updating another user', async () => {
@@ -96,7 +97,7 @@ describe('User API', () => {
       } as any;
 
       const res = await userPUT(req);
-      expect(res.status).to.equal(403);
+      expect(res.status).toBe(403);
     });
 
     it('should return 401 if unauthenticated', async () => {
@@ -107,7 +108,7 @@ describe('User API', () => {
       } as any;
 
       const res = await userPUT(req);
-      expect(res.status).to.equal(401);
+      expect(res.status).toBe(401);
     });
   });
 
@@ -120,26 +121,26 @@ describe('User API', () => {
       const res = await userDELETE(req);
       const body = await res.json();
 
-      expect(body.success).to.equal(true);
+      expect(body.success).toBe(true);
     });
 
     it('should forbid deleting another user', async () => {
       const req = { url: `http://localhost/api/user?username=bob` } as any;
       const res = await userDELETE(req);
-      expect(res.status).to.equal(403);
+      expect(res.status).toBe(403);
     });
 
     it('should return 401 if unauthenticated', async () => {
       (getServerSession as jest.Mock).mockResolvedValue(null);
       const req = { url: `http://localhost/api/user?username=alice` } as any;
       const res = await userDELETE(req);
-      expect(res.status).to.equal(401);
+      expect(res.status).toBe(401);
     });
 
     it('should return 403 when deleting non-existent user', async () => {
       const req = { url: `http://localhost/api/user?username=ghost` } as any;
       const res = await userDELETE(req);
-      expect(res.status).to.equal(403);
+      expect(res.status).toBe(403);
     });
   });
 });
