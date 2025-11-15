@@ -5,21 +5,8 @@ import { useRouter } from 'next/navigation';
 import ProfileDropdown from './ProfileDropdown';
 
 const Navbar: React.FC = () => {
-  const { data: session, status } = useSession();
   const router = useRouter();
-  const { userData } = useUserData();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const handleRedirect = (path: string) => {
-    router.push(path);
-    setDropdownOpen(false);
-  };
-
-  const handleSignOut = async () => {
-    await signOut({ redirect: false });
-    router.push('/login'); // redirect after logout
-  };
-
+  
   return (
     <nav
       style={{
