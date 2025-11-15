@@ -1,4 +1,4 @@
-name: Lint, Format, and Type Check
+name: Lint, Format, Type Check and Regression Tests
 
 on: ['push', 'pull_request']
 
