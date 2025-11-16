@@ -3,15 +3,18 @@ import Navbar from '../components/Navbar';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { RecipeDocument } from '../models/Recipe';
 import { useParams } from 'next/navigation';
+import { useUserData } from '../hooks/useUserData';
+import { useSession } from 'next-auth/react';
 import { ActionBar } from './actionBar';
 
 export default function FavouritesPage() {
   // const { username } = useParams();
   // const [recipes, setRecipes] = useState(testRecipes);
-  // const { data: session, status } = useSession();
+  const { userData } = useUserData();
+  const { data: session, status } = useSession();
   const [recipes, setRecipes] = useState<RecipeDocument[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isFavourited, setIsFavourited] = useState(true);
 
@@ -22,40 +25,69 @@ export default function FavouritesPage() {
     [],
   );
 
-  useEffect(
-    () => {
-      const fetchRecipes = async () => {
-        try {
-          const baseUrl =
-            process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-          const response = await fetch(
-            `${baseUrl}/api/recipe?author=James%20Harradon`,
-          );
+  async function fetchFavourites() {
+    setIsLoading(true);
+    try {
+      const userUrl = new URL(`/api/user`, window.location.origin);
+      // if (searchTerm.trim()) url.searchParams.set('search', searchTerm.trim());
 
-          if (!response.ok) {
-            throw new Error('Failed to fetch recipes');
+      const username = session?.user?.username;
+      if (username) userUrl.searchParams.set('username', username);
+
+      const response = await fetch(userUrl.toString());
+      if (!response.ok) throw new Error(`Fetch failed (${response.status})`);
+
+      const data = await response.json();
+
+      console.log('Data type:', typeof data);
+      console.log('Is array:', Array.isArray(data));
+      console.log('Data length:', data.length);
+      console.log('First item:', data[0]);
+      console.log('Data:', data['favorites']);
+
+      const userFavourites: string[] = data['favorites'] || [];
+
+      if (userFavourites.length === 0) {
+        setRecipes([]);
+        return;
+      }
+
+      const recipeUrl = new URL(
+        `/api/recipe`,
+        window.location.origin,
+      ).toString();
+
+      const fetchRecipes = userFavourites.map((id) => {
+        const urlWithId = `${recipeUrl}?id=${id}`;
+        console.log('Fetching recipe from URL:', urlWithId);
+
+        // Return the fetch promise (and chain the JSON parsing)
+        return fetch(urlWithId).then((res) => {
+          if (!res.ok) {
+            console.error(
+              `Fetch failed for recipe ID ${id}: Status ${res.status}`,
+            );
+            throw new Error(`Recipe fetch failed for ID ${id}`);
           }
+          return res.json();
+        });
+      });
 
-          const data = await response.json();
+      const fetchedRecipes = await Promise.all(fetchRecipes);
+      console.log('fetched Recipes:', fetchedRecipes);
+      console.log('Data type recipes:', typeof fetchedRecipes);
+      setRecipes(fetchedRecipes);
+    } catch (err) {
+      console.error('Failed to fetch recipes:', err);
+      setRecipes([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
-          console.log('Data type:', typeof data);
-          console.log('Is array:', Array.isArray(data));
-          console.log('Data length:', data.length);
-          console.log('First item:', data[0]);
-
-          const recipesArray = Array.isArray(data) ? data : [data];
-
-          setRecipes(recipesArray);
-          setIsLoading(false);
-        } catch (error) {
-          console.error('Fetch error:', error);
-          setIsLoading(false);
-        }
-      };
-      fetchRecipes();
-    },
-    // TODO: Add username param when auth is implemented during backend development
-  );
+  useEffect(() => {
+    fetchFavourites();
+  }, [searchTerm, session]);
 
   const filteredRecipes = useMemo(() => {
     const normalizedSearchTerm = searchTerm.trim().toLowerCase();
@@ -161,7 +193,6 @@ export default function FavouritesPage() {
         <ActionBar
           searchTerm={searchTerm}
           onSearchChange={handleSearchChange}
-          // onAddRecipe={handleAddRecipe}
         />
         <FavouritesList />
       </main>
@@ -204,30 +235,3 @@ const Star = (props: Props) => (
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
   </svg>
 );
-
-// --- Mock Data ---
-const PLACEHOLDER_IMG_SALMON = 'https://placehold.co/60x60/888/fff?text=Salmon';
-const PLACEHOLDER_IMG_MUSSELS =
-  'https://placehold.co/60x60/666/fff?text=Mussels';
-const PLACEHOLDER_IMG_DUCK = 'https://placehold.co/60x60/444/fff?text=Duck';
-
-const testRecipes = [
-  {
-    id: 1,
-    name: 'Ōra king salmon',
-    image: PLACEHOLDER_IMG_SALMON,
-    status: 'public',
-  },
-  {
-    id: 2,
-    name: 'Spaghetti with mussels',
-    image: PLACEHOLDER_IMG_MUSSELS,
-    status: 'private',
-  },
-  {
-    id: 3,
-    name: 'Duck Leg Confit',
-    image: PLACEHOLDER_IMG_DUCK,
-    status: 'private',
-  },
-];
