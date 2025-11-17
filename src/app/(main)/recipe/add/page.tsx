@@ -154,7 +154,7 @@ export default function AddRecipePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <main
         style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
       >

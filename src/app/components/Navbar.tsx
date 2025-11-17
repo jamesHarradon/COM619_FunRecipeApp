@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserData } from '../hooks/useUserData';
 import { useSession, signOut } from 'next-auth/react';
@@ -11,20 +11,6 @@ const Navbar: React.FC = () => {
   const router = useRouter();
   const { userData } = useUserData();
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
-
-  // Detect dark mode
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
-    };
-
-    checkDarkMode();
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    mediaQuery.addEventListener('change', checkDarkMode);
-
-    return () => mediaQuery.removeEventListener('change', checkDarkMode);
-  }, []);
 
   const handleRedirect = (path: string) => {
     router.push(path);
@@ -36,15 +22,10 @@ const Navbar: React.FC = () => {
     router.push('/login');
   };
 
-  const navBg = isDark ? '#8D8D8D' : '#333232';
-  const navText = isDark ? '#333232' : '#FFFFFF';
-  const dropdownBg = isDark ? '#8D8D8D' : '#333232';
-  const dropdownText = isDark ? '#333232' : '#FFFFFF';
-
   return (
     <nav
       style={{
-        background: navBg,
+        background: 'var(--nav-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -57,7 +38,7 @@ const Navbar: React.FC = () => {
       <div
         onClick={() => router.push('/')}
         style={{
-          color: navText,
+          color: 'var(--nav-text)',
           fontFamily: 'jsMath-cmti10, serif',
           fontSize: '48px',
           fontStyle: 'normal',
@@ -79,25 +60,25 @@ const Navbar: React.FC = () => {
       >
         <button
           onClick={() => router.push('/')}
-          style={{ ...navButtonStyle, color: navText }}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
         >
           Home
         </button>
         <button
           onClick={() => router.push('/search')}
-          style={{ ...navButtonStyle, color: navText }}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
         >
           Find Recipes
         </button>
         <button
           onClick={() => router.push('/my-recipes')}
-          style={{ ...navButtonStyle, color: navText }}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
         >
           My Recipes
         </button>
         <button
           onClick={() => router.push('/about-us')}
-          style={{ ...navButtonStyle, color: navText }}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
         >
           About Us
         </button>
@@ -131,7 +112,7 @@ const Navbar: React.FC = () => {
                   top: '70px',
                   minWidth: '200px',
                   marginRight: '0px',
-                  background: dropdownBg,
+                  background: 'var(--colour1)',
                   borderRadius: '8px',
                   boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
                   zIndex: 50,
@@ -141,32 +122,23 @@ const Navbar: React.FC = () => {
                 <div
                   style={{
                     padding: '12px',
-                    borderBottom: `1px solid ${isDark ? '#666' : '#333'}`,
-                    color: dropdownText,
+                    borderBottom: '1px solid var(--foreground)',
+                    color: 'var(--foreground)',
                     fontWeight: 600,
                   }}
                 >
                   {session.user.username}
                 </div>
-                <DropdownButton
-                  onClick={() => handleRedirect('/my-recipes')}
-                  isDark={isDark}
-                >
+                <DropdownButton onClick={() => handleRedirect('/my-recipes')}>
                   My Recipes
                 </DropdownButton>
-                <DropdownButton
-                  onClick={() => handleRedirect('/account')}
-                  isDark={isDark}
-                >
+                <DropdownButton onClick={() => handleRedirect('/account')}>
                   Settings
                 </DropdownButton>
-                <DropdownButton
-                  onClick={() => handleRedirect('/favourites')}
-                  isDark={isDark}
-                >
+                <DropdownButton onClick={() => handleRedirect('/favourites')}>
                   Favourites
                 </DropdownButton>
-                <DropdownButton onClick={handleSignOut} red isDark={isDark}>
+                <DropdownButton onClick={handleSignOut} red>
                   Sign Out
                 </DropdownButton>
               </div>
@@ -203,11 +175,9 @@ const navButtonStyle: React.CSSProperties = {
 const DropdownButton: React.FC<{
   onClick: () => void;
   red?: boolean;
-  isDark: boolean;
   children: React.ReactNode;
-}> = ({ onClick, red = false, isDark, children }) => {
-  const textColor = red ? '#FF0000' : isDark ? '#333232' : '#FFFFFF';
-  const hoverBg = isDark ? '#a0a0a0' : '#1a1a1a';
+}> = ({ onClick, red = false, children }) => {
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <button
@@ -216,13 +186,18 @@ const DropdownButton: React.FC<{
         width: '100%',
         textAlign: 'left',
         padding: '12px 16px',
-        background: 'none',
+        background: isHovered ? 'var(--nav-text)' : 'none',
         border: 'none',
-        color: textColor,
+        color: red
+          ? '#FF0000'
+          : isHovered
+            ? 'var(--nav-bg)'
+            : 'var(--foreground)',
         cursor: 'pointer',
+        transition: 'background 0.2s, color 0.2s',
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = hoverBg)}
-      onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       {children}
     </button>

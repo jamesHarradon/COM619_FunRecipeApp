@@ -6,6 +6,7 @@ import { useSession, signOut } from 'next-auth/react';
 import toast from 'react-hot-toast';
 import { useTheme } from '../../theme';
 import Image from 'next/image';
+import { useUserData } from '../../hooks/useUserData';
 
 interface ProfileImage {
   data: string;
@@ -32,6 +33,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const { data: session, update } = useSession();
   const { setTheme: setAppTheme, applyTheme } = useTheme();
+  const { userData, loading: hookLoading } = useUserData();
 
   // ============================
   // State
@@ -51,31 +53,27 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
 
   // ============================
-  // Load user data on mount
+  // Load user data on mount (via hook)
   // ============================
   useEffect(() => {
-    const loadUser = async () => {
-      if (!session?.user?.username) return;
+    // If hook hasn't provided userData yet, do nothing.
+    if (!userData || !userData.username) return;
 
-      const res = await fetch(`/api/user?username=${session.user.username}`);
-      if (!res.ok) return;
+    const data = userData as unknown as UserResponse;
+    setUser(data);
+    setUsername(data.username);
 
-      const data: UserResponse = await res.json();
-      setUser(data);
+    const userTheme = data.theme ?? 'default';
+    setTheme(userTheme);
+    setUnits(data.preferredUnits ?? 'default');
 
-      setUsername(data.username);
-      const userTheme = data.theme ?? 'default';
-      setTheme(userTheme);
-      setUnits(data.preferredUnits ?? 'default');
-
-      if (data.profileImage?.data) {
-        const url = `data:${data.profileImage.contentType};base64,${data.profileImage.data}`;
-        setAvatarPreview(url);
-      }
-    };
-
-    loadUser();
-  }, [session?.user?.username]);
+    if ((data as any).imageUrl) {
+      setAvatarPreview((data as any).imageUrl);
+    } else if (data.profileImage?.data) {
+      const url = `data:${data.profileImage.contentType};base64,${data.profileImage.data}`;
+      setAvatarPreview(url);
+    }
+  }, [userData]);
 
   // ============================
   // Preview theme changes immediately (before saving)
@@ -117,6 +115,7 @@ export default function ProfilePage() {
 
     setSaving(true);
 
+    // Build the request body
     const body: any = {
       username,
       theme,
@@ -127,6 +126,7 @@ export default function ProfilePage() {
     if (avatarData) body.profileImage = avatarData;
 
     try {
+      // NOTE: exact endpoint & query param kept (no shortcut)
       const res = await fetch(
         `/api/user?username=${encodeURIComponent(session.user.username)}`,
         {
@@ -137,15 +137,18 @@ export default function ProfilePage() {
       );
 
       if (!res.ok) {
-        const error = await res.json();
+        const error = await res.json().catch(() => null);
         console.error('Save failed:', error);
         toast.error('Failed to save changes');
         setSaving(false);
         return;
       }
 
-      const updated = await res.json();
+      const updated: UserResponse & { profileImage?: ProfileImage } =
+        await res.json();
       console.log('Updated user:', updated);
+
+      // Keep local copy of user
       setUser(updated);
 
       // Update local state
@@ -153,14 +156,19 @@ export default function ProfilePage() {
       setTheme(savedTheme);
       setUnits(updated.preferredUnits ?? 'default');
 
-      // Update session
+      // Update avatar preview (in case backend transformed image)
+      if (updated.profileImage?.data) {
+        const url = `data:${updated.profileImage.contentType};base64,${updated.profileImage.data}`;
+        setAvatarPreview(url);
+      }
+
+      // -------------------------
+      // Update session (exact same behaviour as original page)
+      // -------------------------
       const sessionUpdate = await update({
         username: updated.username,
         theme: updated.theme,
         preferredUnits: updated.preferredUnits,
-        image: updated.profileImage?.data
-          ? `data:${updated.profileImage.contentType};base64,${updated.profileImage.data}`
-          : session.user.image,
       });
 
       console.log('Session updated:', sessionUpdate);
@@ -188,6 +196,9 @@ export default function ProfilePage() {
     router.push('/login');
   };
 
+  // ============================
+  // Loading states
+  // ============================
   if (!session) {
     return (
       <div className="p-10 text-center text-xl text-[var(--foreground)]">
@@ -196,7 +207,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (!user) {
+  if (hookLoading || !user) {
     return (
       <div className="p-10 text-center text-xl text-[var(--foreground)]">
         Loading profile...

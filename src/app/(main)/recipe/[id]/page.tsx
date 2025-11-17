@@ -265,14 +265,14 @@ export default function RecipePage() {
      ============================================================ */
   if (loading)
     return (
-      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <h1>Loading recipe...</h1>
       </div>
     );
 
   if (notFound || !recipe)
     return (
-      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <h1>Recipe does not exist</h1>
       </div>
     );
@@ -298,7 +298,7 @@ export default function RecipePage() {
      RENDER
      ============================================================ */
   return (
-    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)] font-sans">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <main className="w-full p-6 sm:p-10">
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row gap-6 relative">
@@ -347,7 +347,7 @@ export default function RecipePage() {
           </div>
 
           {/* IMAGE */}
-          <div className="w-full sm:w-[430px] h-[430px] flex-shrink-0 rounded-lg overflow-hidden border-6 border-white dark:border-[var(--background)] shadow-lg bg-white dark:bg-[var(--colour1)] flex items-center justify-center">
+          <div className="w-full sm:w-[430px] h-[430px] flex-shrink-0 rounded-lg overflow-hidden border-6 border-[var(--background)] shadow-lg bg-[var(--background)] text-[var(--foreground)] flex items-center justify-center">
             {imageSrc ? (
               <Image
                 src={imageSrc}
@@ -440,7 +440,7 @@ export default function RecipePage() {
                 placeholder="Write a comment..."
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
-                className="flex-1 p-2 rounded border border-[var(--foreground)] bg-white dark:bg-[var(--background)] text-[var(--foreground)]"
+                className="flex-1 p-2 rounded border border-[var(--foreground)] bg-[var(--background)] text-[var(--foreground)]"
               />
               <button
                 disabled={posting}

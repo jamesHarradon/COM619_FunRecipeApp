@@ -185,7 +185,7 @@ export default function EditRecipePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <div style={{ padding: 24, textAlign: 'center' }}>
           <h2>Loading...</h2>
         </div>
@@ -195,7 +195,7 @@ export default function EditRecipePage() {
 
   if (unauthorized) {
     return (
-      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <div style={{ padding: 24, textAlign: 'center' }}>
           <h2>You do not have permission to edit this recipe.</h2>
           <button
@@ -220,7 +220,7 @@ export default function EditRecipePage() {
 
   if (!recipe) {
     return (
-      <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <div style={{ padding: 24, textAlign: 'center' }}>
           <h2>Recipe not found</h2>
         </div>
@@ -229,7 +229,7 @@ export default function EditRecipePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[var(--background)] text-[var(--foreground)]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <main
         style={{
           maxWidth: 1400,
