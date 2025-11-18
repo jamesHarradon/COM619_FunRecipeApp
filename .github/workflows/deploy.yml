@@ -64,11 +64,18 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
+          node-version: 18
           cache: 'npm'
 
-      - name: Deploy to Cloudflare
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: "${{ secrets.CF_API_TOKEN }}"
-          environment: "production"
+          command: pages deploy out --project-name=fun-recipe-app
 
