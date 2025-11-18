@@ -52,7 +52,7 @@ jobs:
         run: npm run type-check
 
   deploy:
-    name: Deploy to Vercel
+    name: Deploy to Cloudflare
     needs: type-check
     runs-on: ubuntu-latest
     if: success()
@@ -61,8 +61,21 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
 
-      - name: Deploy to Vercel
-        run: vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: "${{ secrets.CF_API_TOKEN }}"
+          environment: "production"
+
