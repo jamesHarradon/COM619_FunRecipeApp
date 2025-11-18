@@ -2,7 +2,7 @@ name: CI/CD Workflow
 
 on:
   push:
-    branches: [main]
+    branches: jh/vercelDeploy
   pull_request:
     branches: [main]
 
