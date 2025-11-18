@@ -1,22 +1,17 @@
 'use client';
 import Navbar from '../components/Navbar';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { RecipeDocument } from '../models/Recipe';
-import { useParams } from 'next/navigation';
-import { useUserData } from '../hooks/useUserData';
 import { useSession } from 'next-auth/react';
 import { ActionBar } from './actionBar';
 
 export default function FavouritesPage() {
-  // const { username } = useParams();
-  // const [recipes, setRecipes] = useState(testRecipes);
-  const { userData } = useUserData();
   const { data: session, status } = useSession();
-  const [recipes, setRecipes] = useState<RecipeDocument[]>([]);
+  const [recipes, setRecipes] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [isFavourited, setIsFavourited] = useState(true);
+  const [pendingActions, setPendingActions] = useState<
+    Record<string, { like?: boolean; favourite?: boolean }>
+  >({});
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,11 +20,106 @@ export default function FavouritesPage() {
     [],
   );
 
+  async function handleUnfavourite(recipeId: string) {
+    const username = session?.user?.username;
+    if (!username) return;
+
+    // Prevents duplicate requests
+    if (pendingActions[recipeId]?.favourite) return;
+
+    setPendingActions((prev) => ({
+      ...prev,
+      [recipeId]: { ...prev[recipeId], favourite: true },
+    }));
+
+    const recipe = recipes.find((r) => String(r._id) === recipeId);
+    if (!recipe) return;
+
+    try {
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === recipeId
+            ? {
+                ...r,
+                // Set the flag to false immediately for visual feedback
+                favouritedByUser: false,
+              }
+            : r,
+        ),
+      );
+
+      const res = await fetch(
+        `/api/recipe?id=${recipeId}&username=${encodeURIComponent(username)}&action=${'unfavourite'}`,
+        { method: 'PATCH' },
+      );
+      if (!res.ok) throw new Error('Failed to update favourite');
+
+      await fetchFavourites();
+    } catch (err) {
+      console.error(err);
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === recipeId ? { ...r, favouritedByUser: true } : r,
+        ),
+      );
+    } finally {
+      setPendingActions((prev) => ({
+        ...prev,
+        [recipeId]: { ...prev[recipeId], favourite: false },
+      }));
+    }
+  }
+
+  async function handleLike(id: string) {
+    if (!id) return;
+    const username = session?.user?.username;
+    if (!username) return;
+
+    if (pendingActions[id]?.like) return;
+
+    setPendingActions((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], like: true },
+    }));
+
+    const recipe = recipes.find((r) => String(r._id) === id);
+    if (!recipe) return;
+
+    const action = recipe.likedByUser ? 'unlike' : 'like';
+
+    try {
+      const res = await fetch(
+        `/api/recipe?id=${encodeURIComponent(id)}&username=${encodeURIComponent(username)}&action=${action}`,
+        { method: 'PATCH' },
+      );
+      if (!res.ok) throw new Error('Failed to update like');
+      const updated = await res.json();
+
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === id
+            ? {
+                ...r,
+                likes: updated.likes ?? r.likes,
+                likedByUser: !!updated.likedByUser,
+              }
+            : r,
+        ),
+      );
+    } catch (err) {
+      console.error('Like error:', err);
+    } finally {
+      setPendingActions((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], like: false },
+      }));
+    }
+  }
+
   async function fetchFavourites() {
     setIsLoading(true);
     try {
       const userUrl = new URL(`/api/user`, window.location.origin);
-      // if (searchTerm.trim()) url.searchParams.set('search', searchTerm.trim());
 
       const username = session?.user?.username;
       if (username) userUrl.searchParams.set('username', username);
@@ -46,11 +136,14 @@ export default function FavouritesPage() {
       console.log('Data:', data['favorites']);
 
       const userFavourites: string[] = data['favorites'] || [];
+      const userLiked: string[] = data['likes'] || [];
 
       if (userFavourites.length === 0) {
         setRecipes([]);
         return;
       }
+
+      const likedIdSet = new Set(userLiked);
 
       const recipeUrl = new URL(
         `/api/recipe`,
@@ -76,7 +169,21 @@ export default function FavouritesPage() {
       const fetchedRecipes = await Promise.all(fetchRecipes);
       console.log('fetched Recipes:', fetchedRecipes);
       console.log('Data type recipes:', typeof fetchedRecipes);
-      setRecipes(fetchedRecipes);
+
+      const recipesWithId = fetchedRecipes.map((recipe, index) => {
+        const recipeId = userFavourites[index];
+        const isLiked = likedIdSet.has(recipeId);
+        return {
+          ...recipe,
+          id: recipeId,
+          favouritedByUser: true,
+          likedByUser: isLiked,
+        };
+      });
+
+      console.log('fetched Recipes with IDs:', recipesWithId);
+
+      setRecipes(recipesWithId);
     } catch (err) {
       console.error('Failed to fetch recipes:', err);
       setRecipes([]);
@@ -118,20 +225,15 @@ export default function FavouritesPage() {
     );
   };
 
-  const RecipeItem: React.FC<{ recipe: RecipeDocument }> = ({ recipe }) => {
-    // const isPublic = recipe.status === 'public';
-    const isPublic = true;
-    const isLiked = true;
-    // The recipe item does not have a field for status yet, so all
-
-    const statusClasses = isPublic
-      ? 'bg-[#F0F0F0] text-[#666] border border-[#CCC] hover:bg-gray-200'
-      : 'bg-[#EAEAEA] text-[#666] border border-[#CCC] hover:bg-gray-300';
-
+  const RecipeItem: React.FC<{ recipe: any }> = ({ recipe }) => {
     RecipeItem.displayName = 'RecipeItem';
 
     const firstImage = recipe.imagesData?.[0];
     const recipeImage = `data:${firstImage?.contentType};base64,${firstImage?.data}`;
+    const pendingLike = !!pendingActions[recipe._id]?.like;
+    const pendingFav = !!pendingActions[recipe._id]?.favourite;
+    const recipeIsLiked = recipe.likedByUser;
+    const recipeIsFavourited = recipe.favouritedByUser;
 
     return (
       <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-tint)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
@@ -158,27 +260,60 @@ export default function FavouritesPage() {
           >
             Cook Now
           </button>
+          {/* Like Button  */}
           <button
-            className="flex items-center"
-            // onClick={() => onAction(recipe.id, 'edit')}
+            onClick={() => {
+              handleLike(recipe._id);
+            }}
+            disabled={pendingLike}
+            className={`flex items-center gap-1 transition ${
+              pendingLike
+                ? 'opacity-50 cursor-wait'
+                : 'cursor-pointer hover:opacity-90'
+            }`}
+            title={recipeIsLiked ? 'Unlike' : 'Like'}
           >
-            {isLiked ? (
-              <>
-                <Heart className="w-8 h-8 mr-1 sm:mr-2" />{' '}
-                <span className="text-sm font-medium">3</span>
-              </>
-            ) : (
-              <>
-                <Heart className="w-4 h-4 mr-1 sm:mr-2" />{' '}
-                <span className="text-sm font-medium">3</span>
-              </>
-            )}
+            <span
+              style={{
+                fontSize: 35,
+                color: recipeIsLiked ? 'red' : 'var(--foreground)',
+                transform: recipeIsLiked ? 'scale(1)' : 'scale(1)',
+                transition: 'color 0.2s ease, transform 0.12s ease',
+              }}
+            >
+              {recipeIsLiked ? '❤️' : '🤍'}
+            </span>
+            <span
+              style={{
+                fontSize: 16,
+                color: 'var(--foreground)',
+              }}
+            >
+              {recipe.likes ?? 0}
+            </span>
           </button>
           <button
-
-          // onClick={() => onAction(recipe.id, 'toggle-status')}
+            onClick={() => {
+              handleUnfavourite(recipe._id);
+            }}
+            disabled={pendingFav}
+            className={`flex items-center gap-1 transition ${
+              pendingFav
+                ? 'opacity-50 cursor-wait'
+                : 'cursor-pointer hover:opacity-90'
+            }`}
+            title="Remove from favourites"
           >
-            <Star className="w-8 h-8 mr-1 sm:mr-2" />
+            <span
+              style={{
+                fontSize: 50,
+                color: recipeIsFavourited ? '#FFD700' : 'var(--foreground)',
+                transform: recipeIsFavourited ? 'scale(1)' : 'scale(1)',
+                transition: 'color 0.01s ease, transform 0.01s ease',
+              }}
+            >
+              {recipeIsFavourited ? '★' : '☆'}
+            </span>
           </button>
         </div>
       </li>
@@ -199,39 +334,3 @@ export default function FavouritesPage() {
     </div>
   );
 }
-
-type Props = React.SVGProps<SVGSVGElement>;
-
-const Heart = (props: Props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="#ff0000ff" // Set to 'none' if you want a stroke-only heart, 'currentColor' for a filled heart.
-    stroke="#ff0000ff" // Uses the current text color for the stroke
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-  </svg>
-);
-
-const Star = (props: Props) => (
-  <svg
-    {...props}
-    xmlns="http://www.w3.org/2000/svg"
-    width="100"
-    height="100"
-    viewBox="0 0 24 24"
-    fill="#FFFF00" // Set to 'currentColor' for a filled star.
-    stroke="#575757" // Uses the current text color for the stroke
-    strokeWidth="1"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  </svg>
-);

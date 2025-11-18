@@ -21,7 +21,6 @@ export const ActionBar = React.memo<ActionBarProps>(
             <Search className="w-5 h-5" />
           </button>
         </div>
-
         <h2 className="text-xl sm:text-2xl font-semibold text-[var(--default-font-colour)] flex-grow text-right pr-50 order-1 md:order-2">
           Favourites
         </h2>
