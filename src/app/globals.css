@@ -5,7 +5,7 @@
   --background: #ffffff;
   --foreground: #171717;
   --colour1: #ffffff;
-  --alternative-foreground: #ffffff;
+  --alternative-foreground: #ffffffc2;
   --hyperLink: #7c7ced;
   --nav-bg: #333232; /* Dark navbar background in light mode */
   --nav-text: #ffffff; /* White text in light mode */
@@ -59,7 +59,10 @@
     --background: #333232;
     --foreground: #ededed;
     --colour1: #575757;
-    --alternative-foreground: #575757;
+    --alternative-foreground: #57575791;
+    --default-font-color: #ffffff;
+    --default-field-color: #8d8d8d;
+    --background-elevated: #2b2a2a;
     --hyperLink: #7c7ced;
     --nav-bg: #575757; /* Uses colour1 in dark mode */
     --nav-text: #ededed; /* Uses foreground in dark mode */

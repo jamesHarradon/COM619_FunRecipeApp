@@ -236,7 +236,7 @@ export default function FavouritesPage() {
     const recipeIsFavourited = recipe.favouritedByUser;
 
     return (
-      <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-tint)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
+      <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-elevated)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
         {/* Recipe Info */}
         <div className="flex items-center gap-4 flex-grow w-full sm:w-auto mb-3 sm:mb-0">
           <img
@@ -254,12 +254,12 @@ export default function FavouritesPage() {
 
         {/* Recipe Actions */}
         <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
-          <button
+          <a
             className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#78C047] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
-            // onClick={() => onAction(recipe.id, 'edit')}
+            href={`/recipe/${encodeURIComponent(String(recipe._id))}`} // <-- NAVIGATION LINK
           >
-            Cook Now
-          </button>
+            Cook Now!
+          </a>
           {/* Like Button  */}
           <button
             onClick={() => {
@@ -275,9 +275,9 @@ export default function FavouritesPage() {
           >
             <span
               style={{
-                fontSize: 35,
+                fontSize: 30,
                 color: recipeIsLiked ? 'red' : 'var(--foreground)',
-                transform: recipeIsLiked ? 'scale(1)' : 'scale(1)',
+                transform: recipeIsLiked ? 'scale(1.1)' : 'scale(1.0)',
                 transition: 'color 0.2s ease, transform 0.12s ease',
               }}
             >
