@@ -102,7 +102,7 @@ jobs:
         run: npm run type-check
 
   deploy:
-    name: Deploy to Vercel
+    name: Deploy to Render
     needs: type-check
     runs-on: ubuntu-latest
     if: success()
@@ -111,8 +111,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}
 
-      - name: Deploy to Vercel
-        run: vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
