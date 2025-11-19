@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import NavBar from '../components/Navbar';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -38,7 +37,7 @@ export default function FindRecipes() {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
 
-  async function fetchRecipes() {
+  const fetchRecipes = useCallback(async () => {
     setLoading(true);
     try {
       const url = new URL(`/api/recipe`, window.location.origin);
@@ -97,7 +96,7 @@ export default function FindRecipes() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [search, difficulty, cost, time, sortBy, order, session?.user?.username]);
 
   useEffect(() => {
     fetchRecipes();
@@ -201,7 +200,6 @@ export default function FindRecipes() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <NavBar />
       <main className="max-w-6xl mx-auto p-6">
         {/* Search + Filters */}
         <div className="bg-[var(--colour1)] p-4 rounded-lg shadow-sm mb-6">

@@ -5,7 +5,7 @@ export interface ImageData {
   contentType: string;
 }
 
-export type Theme = 'light' | 'dark' | string;
+export type Theme = 'light' | 'dark' | 'default' | string;
 export type Units = 'metric' | 'imperial' | 'default' | string;
 
 export interface UserDocument extends Document {
@@ -34,7 +34,11 @@ const UserSchema = new Schema<UserDocument>(
     username: { type: String, required: true, unique: true },
     passwordHash: { type: String, required: true },
     profileImage: { type: ImageSchema },
-    theme: { type: String, enum: ['light', 'dark'], default: 'light' },
+    theme: {
+      type: String,
+      enum: ['light', 'dark', 'default'],
+      default: 'default',
+    },
     preferredUnits: {
       type: String,
       enum: ['metric', 'imperial', 'default'],

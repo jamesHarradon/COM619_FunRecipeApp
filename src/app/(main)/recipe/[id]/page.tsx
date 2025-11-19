@@ -3,13 +3,82 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Navbar from '../../components/Navbar';
 import Image from 'next/image';
+
+/* ============================================================
+   UNIT CONVERSION HELPER
+   ============================================================ */
+export const convertUnit = (
+  amount: number,
+  unit: string,
+  target: 'metric' | 'imperial',
+) => {
+  if (!amount || !unit) return { amount, unit };
+
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const u = unit.toLowerCase().trim();
+
+  // ---------------------------
+  // Define synonym maps
+  // ---------------------------
+  const metricToImperial: Record<string, { factor: number; unit: string }> = {
+    g: { factor: 0.035274, unit: 'oz' },
+    gram: { factor: 0.035274, unit: 'oz' },
+    grams: { factor: 0.035274, unit: 'oz' },
+    kg: { factor: 2.20462, unit: 'lb' },
+    kilogram: { factor: 2.20462, unit: 'lb' },
+    kilograms: { factor: 2.20462, unit: 'lb' },
+    ml: { factor: 0.033814, unit: 'fl oz' },
+    milliliter: { factor: 0.033814, unit: 'fl oz' },
+    milliliters: { factor: 0.033814, unit: 'fl oz' },
+    l: { factor: 4.22675, unit: 'cups' },
+    liter: { factor: 4.22675, unit: 'cups' },
+    liters: { factor: 4.22675, unit: 'cups' },
+  };
+
+  const imperialToMetric: Record<string, { factor: number; unit: string }> = {
+    oz: { factor: 28.3495, unit: 'g' },
+    ounce: { factor: 28.3495, unit: 'g' },
+    ounces: { factor: 28.3495, unit: 'g' },
+    lb: { factor: 453.592, unit: 'g' },
+    pound: { factor: 453.592, unit: 'g' },
+    pounds: { factor: 453.592, unit: 'g' },
+    tsp: { factor: 4.92892, unit: 'ml' },
+    teaspoon: { factor: 4.92892, unit: 'ml' },
+    teaspoons: { factor: 4.92892, unit: 'ml' },
+    tbsp: { factor: 14.7868, unit: 'ml' },
+    tablespoon: { factor: 14.7868, unit: 'ml' },
+    tablespoons: { factor: 14.7868, unit: 'ml' },
+    cup: { factor: 236.588, unit: 'ml' },
+    cups: { factor: 236.588, unit: 'ml' },
+  };
+
+  // ---------------------------
+  // Perform conversion
+  // ---------------------------
+  if (target === 'imperial' && metricToImperial[u]) {
+    const { factor, unit: outUnit } = metricToImperial[u];
+    return { amount: round(amount * factor), unit: outUnit };
+  }
+
+  if (target === 'metric' && imperialToMetric[u]) {
+    const { factor, unit: outUnit } = imperialToMetric[u];
+    return { amount: round(amount * factor), unit: outUnit };
+  }
+
+  // No conversion found
+  return { amount, unit };
+};
+
+/* ============================================================
+   MAIN PAGE COMPONENT
+   ============================================================ */
 
 export default function RecipePage() {
   const router = useRouter();
   const { id } = useParams();
   const { data: session } = useSession();
+
   const [recipe, setRecipe] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -23,6 +92,9 @@ export default function RecipePage() {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
+  /* ============================================================
+     FETCH RECIPE + APPLY UNIT CONVERSION
+     ============================================================ */
   const fetchRecipe = useCallback(
     async (opts?: { includeUser?: boolean }) => {
       if (!id) return;
@@ -38,11 +110,22 @@ export default function RecipePage() {
 
         const res = await fetch(url.toString());
         if (!res.ok) throw new Error('Recipe not found');
+
         const data = await res.json();
         const recipeData = Array.isArray(data) ? data[0] : data;
+
         if (!recipeData) {
           setNotFound(true);
         } else {
+          const pref = session?.user?.preferredUnits;
+          if (pref === 'metric' || pref === 'imperial') {
+            recipeData.ingredients = recipeData.ingredients?.map((ing: any) => {
+              if (!ing.amount || !ing.unit) return ing;
+              const { amount, unit } = convertUnit(ing.amount, ing.unit, pref);
+              return { ...ing, amount, unit };
+            });
+          }
+
           setRecipe(recipeData);
         }
       } catch (err) {
@@ -52,25 +135,26 @@ export default function RecipePage() {
         setLoading(false);
       }
     },
-    [id, session?.user?.username, baseUrl],
+    [id, session?.user?.username, session?.user?.preferredUnits, baseUrl],
   );
 
   useEffect(() => {
     fetchRecipe({ includeUser: true });
-  }, [id, session?.user?.username, fetchRecipe]);
+  }, [id, session?.user?.username, session?.user?.preferredUnits, fetchRecipe]);
 
+  /* ============================================================
+     LIKE HANDLER
+     ============================================================ */
   const handleLike = async () => {
     if (!id) return;
     const username = session?.user?.username;
-    if (!username) {
-      router.push('/login');
-      return;
-    }
+    if (!username) return router.push('/login');
     if (pendingActions.like) return;
 
     setPendingActions((prev) => ({ ...prev, like: true }));
 
     const action = recipe.likedByUser ? 'unlike' : 'like';
+
     try {
       const idStr = Array.isArray(id) ? id[0] : id;
       const res = await fetch(
@@ -78,6 +162,7 @@ export default function RecipePage() {
         { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update like');
+
       const updated = await res.json();
       setRecipe((prev: any) =>
         prev && prev._id === recipe._id
@@ -96,18 +181,19 @@ export default function RecipePage() {
     }
   };
 
+  /* ============================================================
+     FAVOURITE HANDLER
+     ============================================================ */
   const handleFavourite = async () => {
     if (!id) return;
     const username = session?.user?.username;
-    if (!username) {
-      router.push('/login');
-      return;
-    }
+    if (!username) return router.push('/login');
     if (pendingActions.favourite) return;
 
     setPendingActions((prev) => ({ ...prev, favourite: true }));
 
     const action = recipe.favouritedByUser ? 'unfavourite' : 'favourite';
+
     try {
       const idStr = Array.isArray(id) ? id[0] : id;
       const res = await fetch(
@@ -115,6 +201,7 @@ export default function RecipePage() {
         { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update favourite');
+
       const updated = await res.json();
       setRecipe((prev: any) =>
         prev && prev._id === recipe._id
@@ -129,59 +216,70 @@ export default function RecipePage() {
     }
   };
 
+  /* ============================================================
+     COMMENT HANDLER
+     ============================================================ */
   const handlePostComment = async () => {
-    if (!commentText.trim()) return;
+    const trimmed = commentText.trim();
+    if (!trimmed) return;
+
     const username = session?.user?.username;
-    if (!username) {
-      router.push('/login');
-      return;
-    }
+    if (!username) return router.push('/login');
 
     setPosting(true);
+
     try {
       const idStr = Array.isArray(id) ? id[0] : id;
-      const url = `/api/recipe?id=${encodeURIComponent(idStr ?? '')}`;
-      const payload = {
-        action: 'comment',
-        text: commentText.trim(),
-        username,
-      };
-      const res = await fetch(url, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        `/api/recipe?id=${encodeURIComponent(idStr ?? '')}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            action: 'comment',
+            text: trimmed,
+            username,
+          }),
+        },
+      );
+
       const updated = await res.json().catch(() => null);
-      if (updated?.error) {
-        console.error('Failed to update recipe:', updated.error);
-      } else {
+      if (!updated?.error) {
         setRecipe(updated);
         setCommentText('');
+      } else {
+        alert('Could not post comment.');
       }
     } catch (err) {
       console.error('Post comment error:', err);
       alert('Could not post comment.');
     } finally {
+      // Ensure posting state is cleared
       setPosting(false);
     }
   };
 
+  /* ============================================================
+     LOADING + NOT FOUND STATES
+     ============================================================ */
   if (loading)
     return (
-      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
-        <Navbar />
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <h1>Loading recipe...</h1>
       </div>
     );
+
   if (notFound || !recipe)
     return (
-      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 text-center">
-        <Navbar />
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <h1>Recipe does not exist</h1>
       </div>
     );
 
+  /* ============================================================
+     IMAGE HANDLING
+     ============================================================ */
   const firstImage = recipe.imagesData?.[0];
   const imageSrc =
     firstImage?.data && firstImage?.contentType
@@ -189,17 +287,22 @@ export default function RecipePage() {
       : recipe.images?.[0];
 
   const isAuthed = !!session?.user?.username;
+
   const isLiked = !!recipe.likedByUser;
   const isFav = !!recipe.favouritedByUser;
+
   const pendingLike = !!pendingActions.like;
   const pendingFav = !!pendingActions.favourite;
 
+  /* ============================================================
+     RENDER
+     ============================================================ */
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
-      <Navbar />
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <main className="w-full p-6 sm:p-10">
+        {/* HEADER */}
         <div className="flex flex-col sm:flex-row gap-6 relative">
-          {/* Like + Favourite Buttons */}
+          {/* LIKE + FAV */}
           <div className="absolute top-0 right-0 flex gap-6 text-3xl select-none">
             <div
               onClick={!pendingLike ? handleLike : undefined}
@@ -243,8 +346,8 @@ export default function RecipePage() {
             </div>
           </div>
 
-          {/* Image */}
-          <div className="w-full sm:w-[430px] h-[430px] flex-shrink-0 rounded-lg overflow-hidden border-6 border-[var(--background)] shadow-lg bg-[var(--colour1)] flex items-center justify-center">
+          {/* IMAGE */}
+          <div className="w-full sm:w-[430px] h-[430px] flex-shrink-0 rounded-lg overflow-hidden border-6 border-[var(--background)] shadow-lg bg-[var(--background)] text-[var(--foreground)] flex items-center justify-center">
             {imageSrc ? (
               <Image
                 src={imageSrc}
@@ -258,7 +361,7 @@ export default function RecipePage() {
             )}
           </div>
 
-          {/* Title & Meta */}
+          {/* META */}
           <div className="flex-1 flex flex-col gap-4">
             <h1 className="text-3xl font-bold">{recipe.title}</h1>
             <p className="text-[var(--foreground)]">{recipe.description}</p>
@@ -276,7 +379,7 @@ export default function RecipePage() {
               </div>
             </div>
 
-            {/* Author */}
+            {/* AUTHOR */}
             <div className="flex items-center gap-3 mt-auto">
               <div className="w-16 h-16 rounded-full overflow-hidden bg-[var(--colour1)] flex items-center justify-center text-[var(--foreground)] text-lg">
                 {recipe.profileImage?.data ? (
@@ -298,9 +401,9 @@ export default function RecipePage() {
           </div>
         </div>
 
-        {/* Content */}
+        {/* CONTENT */}
         <div className="mt-6 space-y-6">
-          {/* Ingredients */}
+          {/* INGREDIENTS */}
           <section className="bg-[var(--colour1)] p-4 rounded-lg">
             <h3 className="text-2xl mb-2">Ingredients</h3>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none">
@@ -318,7 +421,7 @@ export default function RecipePage() {
             </ul>
           </section>
 
-          {/* Steps */}
+          {/* STEPS */}
           <section className="bg-[var(--colour1)] p-4 rounded-lg">
             <h3 className="text-2xl mb-2">Recipe</h3>
             {recipe.steps?.map((step: string, idx: number) => (
@@ -330,7 +433,7 @@ export default function RecipePage() {
               </p>
             ))}
 
-            {/* Comment Input */}
+            {/* COMMENT INPUT */}
             <div className="flex gap-2 mt-4">
               <input
                 type="text"
@@ -348,7 +451,7 @@ export default function RecipePage() {
               </button>
             </div>
 
-            {/* Comments */}
+            {/* COMMENTS */}
             <div className="mt-4 border-t border-[var(--foreground)] pt-4 space-y-4">
               {recipe.comments?.length ? (
                 recipe.comments.map((c: any, i: number) => (

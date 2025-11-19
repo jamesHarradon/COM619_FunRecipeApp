@@ -131,22 +131,24 @@ this dish balances umami depth with a light, earthy finish.`,
 
 - Bring a pot of salted water to a boil.
 - Cook the green tea soba noodles for 5–6 minutes (or according to packet).
-- Drain, rinse under cold water to stop cooking, and toss with sesame oil to prevent sticking.
+- Drain, rinse under cold water to stop cooking, and toss with sesame oil to prevent sticking.`,
 
-Make the Sauce:
+        `Make the Sauce:
+
 - Bring a pot of salted water to a boil.
 - Cook the green tea soba noodles for 5–6 minutes (or according to packet).
-- Drain, rinse under cold water to stop cooking, and toss with sesame oil to prevent sticking.
+- Drain, rinse under cold water to stop cooking, and toss with sesame oil to prevent sticking.`,
 
-Cook the Salmon:
+        `Cook the Salmon:
 
 - Pat salmon fillets dry and season lightly with salt.
 - Heat vegetable oil in a non-stick or cast iron pan over medium-high heat.
 - Place salmon skin-side down and sear 4–5 minutes, pressing gently for even contact.
 - Flip and cook 2–3 minutes more, until the flesh is just opaque but still moist in the center (medium is ideal for Ōra King).
-- Rest for 2 minutes before serving.
+- Rest for 2 minutes before serving.`,
 
-Assemble:
+        `Assemble:
+
 - Toss soba noodles with half of the soy–mirin dressing.
 - Plate noodles in a nest, place salmon fillet on top.
 - Drizzle remaining dressing over the fish, garnish with sliced spring onion, sesame seeds, and optional herbs or lemon wedge.`,
@@ -194,22 +196,22 @@ with a hint of Dijon mustard and a splash of white wine for depth. Served over e
         `Prepare the beef:
 - Season the beef strips with salt and pepper.
 - Heat butter in a large skillet over medium-high heat.
-- Sear the beef quickly until browned but not fully cooked. Remove and set aside.
+- Sear the beef quickly until browned but not fully cooked. Remove and set aside.`,
 
-Cook the vegetables:
+        `Cook the vegetables:
 - In the same pan, sauté onions until translucent.
-- Add mushrooms and cook until soft and lightly browned.
+- Add mushrooms and cook until soft and lightly browned.`,
 
-Make the sauce:
+        `Make the sauce:
 - Sprinkle flour over the vegetables and stir to combine.
 - Gradually add beef stock, stirring until smooth and slightly thickened.
-- Stir in Dijon mustard.
+- Stir in Dijon mustard.`,
 
-Combine and finish:
+        `Combine and finish:
 - Return beef to the pan and simmer for 5–7 minutes until cooked through.
-- Remove from heat, stir in sour cream, adjust seasoning with salt and pepper.
+- Remove from heat, stir in sour cream, adjust seasoning with salt and pepper.`,
 
-Serve:
+        `Serve:
 - Plate over cooked egg noodles or rice and garnish with fresh parsley if desired.
 - Serve immediately for a comforting, hearty meal.`,
       ],
@@ -253,18 +255,18 @@ each bite is a balance of textures and flavors. Perfect for a wholesome lunch or
       steps: [
         `Cook the quinoa:
 - Rinse quinoa thoroughly under cold water.
-- Bring 300ml water to a boil, add quinoa, reduce heat, cover, and simmer for 15 minutes until fluffy.
+- Bring 300ml water to a boil, add quinoa, reduce heat, cover, and simmer for 15 minutes until fluffy.`,
 
-Roast the sweet potatoes:
+        `Roast the sweet potatoes:
 - Preheat oven to 200°C (400°F).
 - Toss sweet potato cubes in 1 tbsp olive oil, salt, and pepper.
-- Roast on a baking tray for 20–25 minutes until tender and lightly caramelized.
+- Roast on a baking tray for 20–25 minutes until tender and lightly caramelized.`,
 
-Prepare the chickpeas and dressing:
+        `Prepare the chickpeas and dressing:
 - In a pan, sauté chickpeas in 1 tbsp olive oil for 5–7 minutes until lightly crispy.
-- Mix tahini, lemon juice, maple syrup, salt, and pepper in a small bowl to create the dressing.
+- Mix tahini, lemon juice, maple syrup, salt, and pepper in a small bowl to create the dressing.`,
 
-Assemble the bowl:
+        `Assemble the bowl:
 - Layer quinoa at the base, top with roasted sweet potatoes, chickpeas, red cabbage, and avocado slices.
 - Drizzle generously with tahini-lemon dressing and sprinkle with sesame seeds or microgreens if desired.`,
       ],
