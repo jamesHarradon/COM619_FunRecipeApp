@@ -129,12 +129,6 @@ export default function FavouritesPage() {
 
       const data = await response.json();
 
-      console.log('Data type:', typeof data);
-      console.log('Is array:', Array.isArray(data));
-      console.log('Data length:', data.length);
-      console.log('First item:', data[0]);
-      console.log('Data:', data['favorites']);
-
       const userFavourites: string[] = data['favorites'] || [];
       const userLiked: string[] = data['likes'] || [];
 
@@ -167,8 +161,6 @@ export default function FavouritesPage() {
       });
 
       const fetchedRecipes = await Promise.all(fetchRecipes);
-      console.log('fetched Recipes:', fetchedRecipes);
-      console.log('Data type recipes:', typeof fetchedRecipes);
 
       const recipesWithId = fetchedRecipes.map((recipe, index) => {
         const recipeId = userFavourites[index];
@@ -180,8 +172,6 @@ export default function FavouritesPage() {
           likedByUser: isLiked,
         };
       });
-
-      console.log('fetched Recipes with IDs:', recipesWithId);
 
       setRecipes(recipesWithId);
     } catch (err) {
