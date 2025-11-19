@@ -8,10 +8,23 @@ declare module 'next-auth' {
   interface Session {
     user: {
       username?: string;
-      image?: string | null;
       theme?: string;
       preferredUnits?: string;
+      image?: string;
     };
+  }
+  interface User {
+    username?: string;
+    theme?: string;
+    preferredUnits?: string;
+  }
+}
+
+declare module 'next-auth/jwt' {
+  interface JWT {
+    username?: string;
+    theme?: string;
+    preferredUnits?: string;
   }
 }
 
@@ -25,7 +38,6 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.username || !credentials?.password) return null;
-
         try {
           await connectToDatabase();
           const user = (await User.findOne({
@@ -33,19 +45,17 @@ export const authOptions: NextAuthOptions = {
           }).lean()) as any;
           if (!user) return null;
 
-          // Verify password
           const isValidPassword = await bcrypt.compare(
             credentials.password,
             user.passwordHash,
           );
           if (!isValidPassword) return null;
 
-          // Return user in NextAuth format
           return {
             id: user._id.toString(),
             username: user.username,
-            theme: user.theme,
-            preferredUnits: user.preferredUnits,
+            theme: user.theme || 'default',
+            preferredUnits: user.preferredUnits || 'default',
           };
         } catch (error) {
           console.error('Auth error:', error);
@@ -55,20 +65,35 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      // When logging in, attach user data from DB
       if (user) {
-        token.username = (user as any).username;
-        token.theme = (user as any).theme;
-        token.preferredUnits = (user as any).preferredUnits;
+        token.username = user.username as string;
+        token.theme = user.theme as string;
+        token.preferredUnits = user.preferredUnits as string;
       }
+
+      // When update() is called, patch the token
+      if (trigger === 'update' && session) {
+        if (session.username !== undefined)
+          token.username = session.username as string;
+        if (session.theme !== undefined) token.theme = session.theme as string;
+        if (session.preferredUnits !== undefined)
+          token.preferredUnits = session.preferredUnits as string;
+        if (session.image !== undefined)
+          token.picture = session.image as string;
+      }
+
       return token;
     },
     async session({ session, token }) {
-      if (token && session.user) {
-        (session.user as any).username = token.username as string;
-        (session.user as any).theme = token.theme as string;
-        (session.user as any).preferredUnits = token.preferredUnits as string;
-      }
+      // Sync fields from token → session
+      if (token.username) session.user.username = token.username as string;
+      if (token.theme) session.user.theme = token.theme as string;
+      if (token.preferredUnits)
+        session.user.preferredUnits = token.preferredUnits as string;
+      if (token.picture) session.user.image = token.picture as string;
+
       return session;
     },
   },
@@ -77,5 +102,4 @@ export const authOptions: NextAuthOptions = {
 };
 
 const handler = NextAuth(authOptions);
-
 export { handler as GET, handler as POST };

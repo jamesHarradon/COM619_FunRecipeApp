@@ -1,6 +1,6 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React, { useRef, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Navbar from '../../../components/Navbar';
 import Image from 'next/image';
@@ -12,16 +12,24 @@ interface Ingredient {
   name: string;
 }
 
-export default function EditRecipePage() {
-  const { id } = useParams();
+export default function AddRecipePage() {
   const router = useRouter();
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
   const { data: session, status } = useSession();
 
-  const [recipe, setRecipe] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [recipe, setRecipe] = useState<any>({
+    title: '',
+    description: '',
+    timeEstimate: '',
+    estimatedIngredientCost: '',
+    difficulty: '',
+    ingredients: [],
+    steps: [''],
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [unauthorized, setUnauthorized] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [newIngredient, setNewIngredient] = useState<Ingredient>({
     amount: '',
@@ -33,74 +41,34 @@ export default function EditRecipePage() {
 
   // Redirect unauthenticated users
   useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/login');
-    }
+    if (status === 'unauthenticated') router.push('/login');
   }, [status, router]);
 
-  // Load recipe when logged in
+  // Auto resize step textareas
   useEffect(() => {
-    const fetchRecipe = async () => {
-      if (!id || status !== 'authenticated') return;
-      setLoading(true);
-
-      try {
-        const res = await fetch(`${baseUrl}/api/recipe?id=${id}`);
-        if (!res.ok) throw new Error('Failed to fetch recipe');
-        const data = await res.json();
-        const recipeData = Array.isArray(data) ? data[0] : data;
-
-        if (!recipeData) throw new Error('Recipe not found');
-        recipeData.ingredients = recipeData.ingredients || [];
-
-        // Check if current user owns this recipe
-        const loggedInUsername = (session?.user as any)?.username;
-        if (
-          recipeData.authorUsername &&
-          recipeData.authorUsername !== loggedInUsername
-        ) {
-          setUnauthorized(true);
-          setRecipe(null);
-          return;
-        }
-
-        const firstImage = recipeData.imagesData?.[0];
-        if (firstImage?.data && firstImage?.contentType) {
-          setImagePreview(
-            `data:${firstImage.contentType};base64,${firstImage.data}`,
-          );
-        }
-
-        setRecipe(recipeData);
-      } catch (error) {
-        console.error(error);
-        setRecipe(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRecipe();
-  }, [id, status, session, baseUrl]);
-
-  // Auto resize all step textareas
-  useEffect(() => {
-    if (!recipe?.steps) return;
     Object.keys(stepsRefs.current).forEach((k) => {
-      const idx = Number(k);
-      const ta = stepsRefs.current[idx];
+      const ta = stepsRefs.current[Number(k)];
       if (ta) {
         ta.style.height = 'auto';
         ta.style.height = `${Math.max(80, ta.scrollHeight)}px`;
       }
     });
-  }, [recipe?.steps]);
+  }, [recipe.steps]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      // Ensure the preview is set immediately
+      setImagePreview(result);
+    };
+    reader.onerror = () => {
+      console.error('Failed to read file');
+      setImagePreview(null);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -128,7 +96,6 @@ export default function EditRecipePage() {
   };
 
   const addStep = () => setRecipe({ ...recipe, steps: [...recipe.steps, ''] });
-
   const removeStep = (index: number) => {
     const updated = [...recipe.steps];
     updated.splice(index, 1);
@@ -146,6 +113,7 @@ export default function EditRecipePage() {
   const handleSave = async () => {
     if (!session) return;
     setSaving(true);
+    setError(null); // Clear previous errors
 
     const imagePayload =
       imagePreview && imagePreview.startsWith('data:')
@@ -155,7 +123,7 @@ export default function EditRecipePage() {
               contentType: imagePreview.split(';')[0].split(':')[1],
             },
           ]
-        : recipe.imagesData || [];
+        : [];
 
     const payload = {
       ...recipe,
@@ -164,87 +132,51 @@ export default function EditRecipePage() {
     };
 
     try {
-      const res = await fetch(`${baseUrl}/api/recipe?id=${id}`, {
-        method: 'PUT',
+      const res = await fetch(`${baseUrl}/api/recipe`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || 'Failed to save');
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || 'Failed to save recipe');
       }
 
-      router.push(`/recipe/${id}`);
-    } catch (err) {
-      console.error(err);
-      alert('Failed to save recipe');
+      const data = await res.json();
+      router.push(`/recipe/${data._id}`);
+    } catch (err: any) {
+      // Display API or generic error message next to the Save button
+      setError(err.message || 'Failed to create recipe');
     } finally {
       setSaving(false);
     }
   };
 
-  if (status === 'loading' || loading) {
-    return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
-        <h2>Loading...</h2>
-      </div>
-    );
-  }
-
-  if (unauthorized) {
-    return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
-        <h2>You do not have permission to edit this recipe.</h2>
-        <button
-          onClick={() => router.push(`/recipe/${id}`)}
-          style={{
-            marginTop: 16,
-            background: '#78C047',
-            color: '#fff',
-            padding: '10px 16px',
-            borderRadius: 8,
-            fontWeight: 700,
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          Back to Recipe
-        </button>
-      </div>
-    );
-  }
-
-  if (!recipe) {
-    return (
-      <div style={{ padding: 24, textAlign: 'center' }}>
-        <Navbar />
-        <h2>Recipe not found</h2>
-      </div>
-    );
-  }
-
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'var(--background)',
-        color: 'var(--foreground)',
-      }}
-    >
-      <Navbar />
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <main
         style={{ maxWidth: 1400, margin: '18px auto', padding: '16px 20px' }}
       >
-        <div style={{ marginBottom: 16 }}>
-          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700 }}>
-            Edit Recipe - {recipe.title}
-          </h1>
-        </div>
+        <input
+          type="text"
+          value={recipe.title || ''}
+          onChange={(e) => setRecipe({ ...recipe, title: e.target.value })}
+          placeholder="Recipe title"
+          style={{
+            width: '100%',
+            fontSize: 24,
+            fontWeight: 'bold',
+            marginBottom: 12,
+            padding: '8px',
+            border: '1px solid #ccc',
+            borderRadius: 6,
+            background: 'var(--colour1)',
+            color: 'var(--foreground)',
+          }}
+        />
 
-        {/* Image and Details Section */}
+        {/* Image + Details */}
         <div
           style={{
             display: 'flex',
@@ -262,6 +194,7 @@ export default function EditRecipePage() {
             }}
           >
             <div
+              data-testid="image-preview-container"
               style={{
                 width: 380,
                 height: 380,
@@ -276,12 +209,13 @@ export default function EditRecipePage() {
               }}
             >
               {imagePreview ? (
-                <Image
+                <img
                   src={imagePreview}
                   alt="recipe"
                   width={380}
                   height={380}
                   style={{ objectFit: 'cover' }}
+                  data-testid="image-preview"
                 />
               ) : (
                 <div style={{ color: '#999' }}>No image</div>
@@ -678,7 +612,6 @@ export default function EditRecipePage() {
                               ...providedDraggable.draggableProps.style,
                             }}
                           >
-                            {/* drag handle (small area) */}
                             <div
                               {...providedDraggable.dragHandleProps}
                               style={{ cursor: 'grab', paddingTop: 6 }}
@@ -699,7 +632,6 @@ export default function EditRecipePage() {
                               </div>
                             </div>
 
-                            {/* step number */}
                             <div
                               style={{
                                 minWidth: 28,
@@ -711,7 +643,6 @@ export default function EditRecipePage() {
                               {idx + 1}.
                             </div>
 
-                            {/* auto-sizing textarea for step body */}
                             <textarea
                               ref={(el) => {
                                 stepsRefs.current[idx] = el;
@@ -741,12 +672,11 @@ export default function EditRecipePage() {
                                 resize: 'none',
                                 overflow: 'auto',
                                 whiteSpace: 'pre-wrap',
-                                background: 'var(--background)',
+                                background: 'var(--colour1)',
                                 color: 'var(--foreground)',
                               }}
                             />
 
-                            {/* delete button */}
                             <div style={{ marginLeft: 8 }}>
                               <button
                                 onClick={() => removeStep(idx)}
@@ -786,8 +716,30 @@ export default function EditRecipePage() {
 
         {/* Save */}
         <div
-          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 22 }}
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            marginTop: 22,
+            gap: 10,
+          }}
         >
+          {error && (
+            <div
+              style={{
+                backgroundColor: '#ffe5e5',
+                color: '#b00',
+                padding: '8px 12px',
+                borderRadius: 6,
+                fontSize: 14,
+                whiteSpace: 'pre-wrap',
+                maxWidth: 300,
+              }}
+            >
+              {error}
+            </div>
+          )}
+
           <button
             onClick={handleSave}
             disabled={saving}

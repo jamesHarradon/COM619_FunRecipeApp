@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 import {
   POST as userPOST,
   GET as userGET,
@@ -5,6 +7,7 @@ import {
   DELETE as userDELETE,
 } from '../src/app/api/user/route';
 import { getServerSession } from 'next-auth/next';
+import { expect, describe, it } from '@jest/globals';
 
 jest.mock('next-auth/next', () => ({
   __esModule: true,

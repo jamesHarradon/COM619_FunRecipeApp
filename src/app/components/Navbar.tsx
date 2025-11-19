@@ -19,13 +19,13 @@ const Navbar: React.FC = () => {
 
   const handleSignOut = async () => {
     await signOut({ redirect: false });
-    router.push('/login'); // redirect after logout
+    router.push('/login');
   };
 
   return (
     <nav
       style={{
-        background: 'var(--colour1)',
+        background: 'var(--nav-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -38,7 +38,7 @@ const Navbar: React.FC = () => {
       <div
         onClick={() => router.push('/')}
         style={{
-          color: 'var(--foreground)',
+          color: 'var(--nav-text)',
           fontFamily: 'jsMath-cmti10, serif',
           fontSize: '48px',
           fontStyle: 'normal',
@@ -58,19 +58,28 @@ const Navbar: React.FC = () => {
           alignItems: 'center',
         }}
       >
-        <button onClick={() => router.push('/')} style={navButtonStyle}>
+        <button
+          onClick={() => router.push('/')}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
+        >
           Home
         </button>
-        <button onClick={() => router.push('/search')} style={navButtonStyle}>
+        <button
+          onClick={() => router.push('/search')}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
+        >
           Find Recipes
         </button>
         <button
           onClick={() => router.push('/my-recipes')}
-          style={navButtonStyle}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
         >
           My Recipes
         </button>
-        <button onClick={() => router.push('/about-us')} style={navButtonStyle}>
+        <button
+          onClick={() => router.push('/about-us')}
+          style={{ ...navButtonStyle, color: 'var(--nav-text)' }}
+        >
           About Us
         </button>
       </div>
@@ -93,6 +102,7 @@ const Navbar: React.FC = () => {
               height={48}
               alt="User avatar"
               className="h-12 w-12 rounded-full object-cover"
+              priority
             />
             {dropdownOpen && (
               <div
@@ -104,7 +114,7 @@ const Navbar: React.FC = () => {
                   marginRight: '0px',
                   background: 'var(--colour1)',
                   borderRadius: '8px',
-                  boxShadow: '0 4px 8px rgba(87, 87, 87, 0.2)',
+                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
                   zIndex: 50,
                   overflow: 'hidden',
                 }}
@@ -112,7 +122,7 @@ const Navbar: React.FC = () => {
                 <div
                   style={{
                     padding: '12px',
-                    borderBottom: '1px solid #333',
+                    borderBottom: '1px solid var(--foreground)',
                     color: 'var(--foreground)',
                     fontWeight: 600,
                   }}
@@ -135,7 +145,6 @@ const Navbar: React.FC = () => {
             )}
           </>
         ) : status === 'loading' ? null : (
-          // Show default avatar for guests, redirect to login on click
           <Image
             src="/images/default-avatar.png"
             onClick={() => router.push('/login')}
@@ -143,6 +152,7 @@ const Navbar: React.FC = () => {
             height={48}
             alt="Default avatar"
             className="h-12 w-12 rounded-full object-cover"
+            priority
           />
         )}
       </div>
@@ -153,7 +163,6 @@ const Navbar: React.FC = () => {
 const navButtonStyle: React.CSSProperties = {
   background: 'none',
   border: 'none',
-  color: 'var(--foreground)',
   textAlign: 'center',
   fontFamily: 'Acme, sans-serif',
   fontSize: '32px',
@@ -167,23 +176,32 @@ const DropdownButton: React.FC<{
   onClick: () => void;
   red?: boolean;
   children: React.ReactNode;
-}> = ({ onClick, red = false, children }) => (
-  <button
-    onClick={onClick}
-    style={{
-      width: '100%',
-      textAlign: 'left',
-      padding: '12px 16px',
-      background: 'none',
-      border: 'none',
-      color: red ? '#FF0000' : 'var(--foreground)',
-      cursor: 'pointer',
-    }}
-    onMouseEnter={(e) => (e.currentTarget.style.background = 'none')}
-    onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
-  >
-    {children}
-  </button>
-);
+}> = ({ onClick, red = false, children }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        width: '100%',
+        textAlign: 'left',
+        padding: '12px 16px',
+        background: isHovered ? 'var(--nav-text)' : 'none',
+        border: 'none',
+        color: red
+          ? '#FF0000'
+          : isHovered
+            ? 'var(--nav-bg)'
+            : 'var(--foreground)',
+        cursor: 'pointer',
+        transition: 'background 0.2s, color 0.2s',
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {children}
+    </button>
+  );
+};
 
 export default Navbar;

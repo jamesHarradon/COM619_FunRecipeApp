@@ -29,7 +29,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--background)] text-[var(--foreground)]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--login-bg)] text-[var(--foreground)]">
       <div className="w-full max-w-sm rounded-xl shadow-xl p-10 bg-[var(--colour1)]">
         <div className="flex flex-col items-center space-y-6">
           <h1 className="text-4xl font-serif italic tracking-wider text-[var(--foreground)]">
