@@ -61,12 +61,6 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="text-right">
-              <a href="#" className="text-xs text-[var(--hyperLink)]">
-                Forgotten Password?
-              </a>
-            </div>
-
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
             <button
