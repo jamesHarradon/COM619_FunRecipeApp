@@ -531,6 +531,11 @@ Cypress.Commands.add(
   },
 );
 
+// Tab navigation command
+Cypress.Commands.add('tab', { prevSubject: 'optional' }, (subject) => {
+  return cy.wrap(subject).trigger('keydown', { key: 'Tab' });
+});
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -833,6 +838,12 @@ declare global {
        * @example cy.saveNewRecipe('recipe123')
        */
       saveNewRecipe(recipeId?: string): Chainable<void>;
+
+      /**
+       * Tab to next focusable element
+       * @example cy.get('body').tab()
+       */
+      tab(): Chainable<Element>;
     }
   }
 }
