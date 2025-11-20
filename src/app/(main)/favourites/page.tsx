@@ -206,7 +206,7 @@ export default function FavouritesPage() {
   const FavouritesList = () => {
     if (!isLoading && filteredRecipes.length === 0) {
       return (
-        <div className="p-5 text-center text-gray-600">
+        <div className="p-5 text-center --default-font-color">
           {searchTerm
             ? 'No recipes found matching your search.'
             : 'Your favourites list is currently empty.'}
