@@ -246,7 +246,7 @@ export default function FavouritesPage() {
         <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
           <a
             className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#78C047] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
-            href={`/recipe/${encodeURIComponent(String(recipe._id))}`} // <-- NAVIGATION LINK
+            href={`/recipe/${encodeURIComponent(String(recipe._id))}`}
           >
             Cook Now!
           </a>
