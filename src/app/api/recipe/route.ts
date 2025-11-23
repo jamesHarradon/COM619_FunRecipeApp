@@ -127,24 +127,13 @@ export async function GET(req: Request) {
     // If showPrivate is false (default), only return public recipes
     filter.isPublic = true;
   } else if (username) {
-    // If showPrivate is true AND a username is provided,
     // return public recipes OR recipes authored by the current user
     filter.$or = [{ isPublic: true }, { authorUsername: username }];
   } else {
-    // If showPrivate is true but no username is provided, it defaults to public only
-    // (A user must be logged in to see their private recipes)
     filter.isPublic = true;
   }
 
-  // if (search) {
-  //   filter.$or = [
-  //     { title: { $regex: search, $options: 'i' } },
-  //     { authorUsername: { $regex: search, $options: 'i' } },
-  //   ];
-  // }
-
   if (search) {
-    // When searching, we want to search in titles and author usernames
     const searchCondition = [
       { title: { $regex: search, $options: 'i' } },
       { authorUsername: { $regex: search, $options: 'i' } },
@@ -157,9 +146,8 @@ export async function GET(req: Request) {
         { $or: filter.$or }, // Existing OR condition for visibility
         { $or: searchCondition }, // New OR condition for search terms
       ];
-      delete filter.$or; // Remove the old $or
+      delete filter.$or;
     } else {
-      // Otherwise, the search is the primary OR condition (along with the isPublic/authorUsername from filter)
       filter.$or = searchCondition;
     }
   }
