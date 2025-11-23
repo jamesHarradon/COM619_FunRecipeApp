@@ -48,7 +48,10 @@ export default function MyRecipePage() {
       const recipeUrl = new URL(`/api/recipe`, window.location.origin);
 
       const author = session?.user?.username;
+      const username = session?.user?.username;
       if (author) recipeUrl.searchParams.set('author', author);
+      if (username) recipeUrl.searchParams.set('username', username);
+      recipeUrl.searchParams.set('showPrivate', 'true');
 
       const response = await fetch(recipeUrl.toString());
       if (!response.ok) throw new Error(`Fetch failed (${response.status})`);

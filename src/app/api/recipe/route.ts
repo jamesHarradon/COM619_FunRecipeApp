@@ -32,12 +32,18 @@ export async function GET(req: Request) {
   const sortBy = url.searchParams.get('sortBy') || 'createdAt';
   const order = (url.searchParams.get('order') || 'desc').toLowerCase();
 
+  const showPrivate = url.searchParams.get('showPrivate');
+
   // ---------- SINGLE RECIPE ----------
   if (id) {
     // If ID is provided, return only that recipe
     const recipe = (await Recipe.findById(id).lean()) as any;
     if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    if (!recipe.isPublic && recipe.authorUsername != username) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
 
     // collect usernames to fetch images - this includes the recipe author and comments by other users
     const usernamesSet = new Set<string>();
@@ -116,11 +122,46 @@ export async function GET(req: Request) {
 
   // ---------- RECIPE LIST ----------
   const filter: any = {};
+
+  if (!showPrivate) {
+    // If showPrivate is false (default), only return public recipes
+    filter.isPublic = true;
+  } else if (username) {
+    // If showPrivate is true AND a username is provided,
+    // return public recipes OR recipes authored by the current user
+    filter.$or = [{ isPublic: true }, { authorUsername: username }];
+  } else {
+    // If showPrivate is true but no username is provided, it defaults to public only
+    // (A user must be logged in to see their private recipes)
+    filter.isPublic = true;
+  }
+
+  // if (search) {
+  //   filter.$or = [
+  //     { title: { $regex: search, $options: 'i' } },
+  //     { authorUsername: { $regex: search, $options: 'i' } },
+  //   ];
+  // }
+
   if (search) {
-    filter.$or = [
+    // When searching, we want to search in titles and author usernames
+    const searchCondition = [
       { title: { $regex: search, $options: 'i' } },
       { authorUsername: { $regex: search, $options: 'i' } },
     ];
+
+    // Combine with existing filter (if any, like isPublic/private access)
+    if (filter.$or) {
+      // If we already have an $or (for showPrivate and username), we need to AND the search conditions
+      filter.$and = [
+        { $or: filter.$or }, // Existing OR condition for visibility
+        { $or: searchCondition }, // New OR condition for search terms
+      ];
+      delete filter.$or; // Remove the old $or
+    } else {
+      // Otherwise, the search is the primary OR condition (along with the isPublic/authorUsername from filter)
+      filter.$or = searchCondition;
+    }
   }
   if (difficulty) filter.difficulty = difficulty;
   if (author) filter.authorUsername = author;
