@@ -455,11 +455,11 @@ export async function DELETE(req: Request) {
 }
 
 /**
- * PATCH – Like/unlike or favourite/unfavourite recipe
+ * PATCH – Like/unlike, favourite/unfavourite or make private/public a recipe
  * Params:
  *  - id: recipe ID
  *  - username: user performing the action
- *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite']
+ *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite', 'private', 'public']
  *
  * Implementation uses atomic update operators to avoid VersionError when spam-clicking.
  */
@@ -531,6 +531,28 @@ export async function PATCH(req: Request) {
 
       case 'unfavourite': {
         await User.updateOne({ _id: user._id }, { $pull: { favorites: id } });
+        break;
+      }
+
+      case 'private': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this private' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: false } });
+        break;
+      }
+
+      case 'public': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this public' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: true } });
         break;
       }
 

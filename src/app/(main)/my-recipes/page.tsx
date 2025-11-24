@@ -1,5 +1,4 @@
 'use client';
-import Navbar from '../components/Navbar';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { ActionBar } from './actionBar';
@@ -10,7 +9,7 @@ export default function MyRecipePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [pendingActions, setPendingActions] = useState<
-    Record<string, { like?: boolean; favourite?: boolean }>
+    Record<string, { isPublic?: boolean }>
   >({});
 
   const handleSearchChange = useCallback(
@@ -40,7 +39,57 @@ export default function MyRecipePage() {
     }
   }
 
-  async function handleStatus(recipeId: string) {}
+  async function handleVisibility(recipeId: string, visibility: string) {
+    if (!recipeId) return;
+    const username = session?.user?.username;
+    if (!username) return;
+
+    if (pendingActions[recipeId]?.isPublic) return;
+
+    setPendingActions((prev) => ({
+      ...prev,
+      [recipeId]: { ...prev[recipeId], isPublic: true },
+    }));
+
+    const recipe = recipes.find((r) => String(r._id) === recipeId);
+    if (!recipe) return;
+
+    try {
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === recipeId
+            ? {
+                ...r,
+                // Set the flag immediately for visual feedback
+                isPublic: visibility === 'public',
+              }
+            : r,
+        ),
+      );
+
+      const res = await fetch(
+        `/api/recipe?id=${recipeId}&username=${encodeURIComponent(username)}&action=${visibility}`,
+        { method: 'PATCH' },
+      );
+      if (!res.ok) throw new Error('Failed to update visibility');
+
+      await fetchUserRecipes();
+    } catch (err) {
+      console.error(err);
+      setRecipes((prev) =>
+        prev.map((r) =>
+          String(r._id) === recipeId
+            ? { ...r, isPublic: !(visibility === 'public') }
+            : r,
+        ),
+      );
+    } finally {
+      setPendingActions((prev) => ({
+        ...prev,
+        [recipeId]: { ...prev[recipeId], isPublic: false },
+      }));
+    }
+  }
 
   async function fetchUserRecipes() {
     setIsLoading(true);
@@ -107,11 +156,6 @@ export default function MyRecipePage() {
     const firstImage = recipe.imagesData?.[0];
     const recipeImage = `data:${firstImage?.contentType};base64,${firstImage?.data}`;
     const isAuthed = !!session?.user?.username;
-    // const isAuthed = false
-    const [isPublic, setIsPublic] = useState(false);
-    const statusClasses = isPublic
-      ? 'bg-green-100 text-green-800'
-      : 'bg-gray-100 text-gray-800';
 
     return (
       <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-elevated)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
@@ -150,15 +194,19 @@ export default function MyRecipePage() {
             <Delete className="w-4 h-4 mr-1 sm:mr-2" /> Delete
           </button>
           <button
-            className={`flex items-center justify-center min-w-[100px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98] ${statusClasses}`}
-            onClick={() => (!isPublic ? setIsPublic(true) : setIsPublic(false))}
+            className={`flex items-center justify-center min-w-[100px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98]
+               bg-[var(--default-field-color)] text-[var(--default-font-color)] shadow-md hover:shadow-lg hover:bg-gray-10`}
+            onClick={() =>
+              !recipe.isPublic
+                ? handleVisibility(recipe._id, 'public')
+                : handleVisibility(recipe._id, 'private')
+            }
           >
-            {isPublic ? (
+            {recipe.isPublic ? (
               <>Public</>
             ) : (
               <>
-                {' '}
-                Private <Lock className="w-4 h-4 mr-1 sm:mr-2" />
+                Private <Lock className="w-4 h-4 ml-1" />
               </>
             )}
           </button>
@@ -170,7 +218,6 @@ export default function MyRecipePage() {
   if (status === 'unauthenticated') {
     return (
       <>
-        <Navbar />
         <main className="body">
           <div className="p-5 text-center text-var(--default-font-color) font-semibold">
             Log in to add/view your recipes.
@@ -185,7 +232,6 @@ export default function MyRecipePage() {
 
   return (
     <div>
-      <Navbar />
       {/* This makes use of the body struct in the global.css */}
       <main className="body">
         <ActionBar
