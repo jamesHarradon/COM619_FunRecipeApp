@@ -32,12 +32,18 @@ export async function GET(req: Request) {
   const sortBy = url.searchParams.get('sortBy') || 'createdAt';
   const order = (url.searchParams.get('order') || 'desc').toLowerCase();
 
+  const showPrivate = url.searchParams.get('showPrivate');
+
   // ---------- SINGLE RECIPE ----------
   if (id) {
     // If ID is provided, return only that recipe
     const recipe = (await Recipe.findById(id).lean()) as any;
     if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    if (!recipe.isPublic && recipe.authorUsername != username) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
 
     // collect usernames to fetch images - this includes the recipe author and comments by other users
     const usernamesSet = new Set<string>();
@@ -116,11 +122,34 @@ export async function GET(req: Request) {
 
   // ---------- RECIPE LIST ----------
   const filter: any = {};
+
+  if (!showPrivate) {
+    // If showPrivate is false (default), only return public recipes
+    filter.isPublic = true;
+  } else if (username) {
+    // return public recipes OR recipes authored by the current user
+    filter.$or = [{ isPublic: true }, { authorUsername: username }];
+  } else {
+    filter.isPublic = true;
+  }
+
   if (search) {
-    filter.$or = [
+    const searchCondition = [
       { title: { $regex: search, $options: 'i' } },
       { authorUsername: { $regex: search, $options: 'i' } },
     ];
+
+    // Combine with existing filter (if any, like isPublic/private access)
+    if (filter.$or) {
+      // If we already have an $or (for showPrivate and username), we need to AND the search conditions
+      filter.$and = [
+        { $or: filter.$or }, // Existing OR condition for visibility
+        { $or: searchCondition }, // New OR condition for search terms
+      ];
+      delete filter.$or;
+    } else {
+      filter.$or = searchCondition;
+    }
   }
   if (difficulty) filter.difficulty = difficulty;
   if (author) filter.authorUsername = author;
@@ -426,11 +455,11 @@ export async function DELETE(req: Request) {
 }
 
 /**
- * PATCH – Like/unlike or favourite/unfavourite recipe
+ * PATCH – Like/unlike, favourite/unfavourite or make private/public a recipe
  * Params:
  *  - id: recipe ID
  *  - username: user performing the action
- *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite']
+ *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite', 'private', 'public']
  *
  * Implementation uses atomic update operators to avoid VersionError when spam-clicking.
  */
@@ -502,6 +531,28 @@ export async function PATCH(req: Request) {
 
       case 'unfavourite': {
         await User.updateOne({ _id: user._id }, { $pull: { favorites: id } });
+        break;
+      }
+
+      case 'private': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this private' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: false } });
+        break;
+      }
+
+      case 'public': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this public' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: true } });
         break;
       }
 

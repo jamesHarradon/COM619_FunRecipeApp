@@ -84,6 +84,7 @@ export default function RecipePage() {
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [restricted, setRestriction] = useState(false);
 
   const [pendingActions, setPendingActions] = useState<{
     like?: boolean;
@@ -109,7 +110,14 @@ export default function RecipePage() {
           url.searchParams.set('username', username);
 
         const res = await fetch(url.toString());
-        if (!res.ok) throw new Error('Recipe not found');
+        //if (!res.ok) throw new Error('Recipe not found');
+        if (!res.ok) {
+          if (res.status === 403) {
+            setRestriction(true);
+            return;
+          }
+          throw new Error(`Recipe not found`);
+        }
 
         const data = await res.json();
         const recipeData = Array.isArray(data) ? data[0] : data;
@@ -267,6 +275,30 @@ export default function RecipePage() {
     return (
       <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <h1>Loading recipe...</h1>
+      </div>
+    );
+
+  if (restricted)
+    return (
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+        <div style={{ padding: 24, textAlign: 'center' }}>
+          <h2>You do not have permission to view this recipe.</h2>
+          <button
+            onClick={() => router.push(`/search/`)}
+            style={{
+              marginTop: 16,
+              background: '#78C047',
+              color: '#fff',
+              padding: '10px 16px',
+              borderRadius: 8,
+              fontWeight: 700,
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            Back to Recipes
+          </button>
+        </div>
       </div>
     );
 

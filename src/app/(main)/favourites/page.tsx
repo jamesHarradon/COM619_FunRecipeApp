@@ -1,5 +1,4 @@
 'use client';
-import Navbar from '../components/Navbar';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { ActionBar } from './actionBar';
@@ -151,10 +150,10 @@ export default function FavouritesPage() {
         // Return the fetch promise (and chain the JSON parsing)
         return fetch(urlWithId).then((res) => {
           if (!res.ok) {
-            console.error(
+            console.warn(
               `Fetch failed for recipe ID ${id}: Status ${res.status}`,
             );
-            throw new Error(`Recipe fetch failed for ID ${id}`);
+            return null;
           }
           return res.json();
         });
@@ -162,16 +161,18 @@ export default function FavouritesPage() {
 
       const fetchedRecipes = await Promise.all(fetchRecipes);
 
-      const recipesWithId = fetchedRecipes.map((recipe, index) => {
-        const recipeId = userFavourites[index];
-        const isLiked = likedIdSet.has(recipeId);
-        return {
-          ...recipe,
-          id: recipeId,
-          favouritedByUser: true,
-          likedByUser: isLiked,
-        };
-      });
+      const recipesWithId = fetchedRecipes
+        .filter((recipe): recipe is any => recipe !== null)
+        .map((recipe, index) => {
+          const recipeId = userFavourites[index];
+          const isLiked = likedIdSet.has(recipeId);
+          return {
+            ...recipe,
+            id: recipeId,
+            favouritedByUser: true,
+            likedByUser: isLiked,
+          };
+        });
 
       setRecipes(recipesWithId);
     } catch (err) {
@@ -202,7 +203,7 @@ export default function FavouritesPage() {
         <div className="p-5 text-center text-gray-600">
           {searchTerm
             ? 'No recipes found matching your search.'
-            : 'Your recipe list is currently empty.'}
+            : 'Your favourites list is currently empty.'}
         </div>
       );
     }
@@ -246,7 +247,7 @@ export default function FavouritesPage() {
         <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
           <a
             className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#78C047] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
-            href={`/recipe/${encodeURIComponent(String(recipe._id))}`} // <-- NAVIGATION LINK
+            href={`/recipe/${encodeURIComponent(String(recipe._id))}`}
           >
             Cook Now!
           </a>
@@ -312,7 +313,6 @@ export default function FavouritesPage() {
 
   return (
     <div>
-      <Navbar />
       {/* This makes use of the body struct in the global.css */}
       <main className="body">
         <ActionBar

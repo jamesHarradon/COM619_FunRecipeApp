@@ -24,7 +24,7 @@ export default function LoginPage() {
       setError('Invalid username or password');
       toast.error('Login failed');
     } else {
-      window.location.href = '/recipes';
+      window.location.href = '/my-recipes';
     }
   }
 

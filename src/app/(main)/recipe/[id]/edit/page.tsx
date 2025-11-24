@@ -44,8 +44,23 @@ export default function EditRecipePage() {
       setLoading(true);
 
       try {
-        const res = await fetch(`${baseUrl}/api/recipe?id=${id}`);
-        if (!res.ok) throw new Error('Failed to fetch recipe');
+        const loggedInUsername = (session?.user as any)?.username;
+        const res = await fetch(
+          `${baseUrl}/api/recipe?id=${id}${
+            loggedInUsername ? `&username=${loggedInUsername}` : ''
+          }`,
+        );
+
+        // if (!res.ok) throw new Error('Failed to fetch recipe');
+        if (!res.ok) {
+          if (res.status === 403) {
+            setUnauthorized(true);
+            setRecipe(null);
+            return;
+          }
+          throw new Error(`Recipe not found`);
+        }
+
         const data = await res.json();
         const recipeData = Array.isArray(data) ? data[0] : data;
 
@@ -53,7 +68,6 @@ export default function EditRecipePage() {
         recipeData.ingredients = recipeData.ingredients || [];
 
         // Check if current user owns this recipe
-        const loggedInUsername = (session?.user as any)?.username;
         if (
           recipeData.authorUsername &&
           recipeData.authorUsername !== loggedInUsername
