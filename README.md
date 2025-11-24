@@ -1,4 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+## Overview
+This is our repository for the COM619 DevOps Assignment, providing access to the codebase, pipelines and project board.
+
+### Contributors:
+<a href="https://github.com/jamesHarradon">
+  <img src="https://github.com/jamesHarradon.png?size=100" 
+       width="50" 
+       height="50" 
+  />
+</a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/WillBladon-Whittam">
+  <img src="https://github.com/WillBladon-Whittam.png?size=100" 
+       width="50" 
+       height="50" 
+  />
+</a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/PHP4Life">
+  <img src="https://github.com/PHP4Life.png?size=100" 
+       width="50" 
+       height="50" 
+  />
+</a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/CharlieClark9">
+  <img src="https://github.com/CharlieClark9.png?size=100" 
+       width="50" 
+       height="50" 
+  />
+</a>
+
+
+<!-- TABLE OF CONTENTS -->
+## Table of Contents
+* [Getting Started](#getting-started)
+* [Built With](#built-with)
 
 ## Getting Started
 
@@ -20,6 +56,12 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Built With
+This section lists any major frameworks/libraries used to during the development of this project.
+
+* [![Next][Next.js]][Next-url]
+
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
@@ -34,3 +76,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+<!-- MARKDOWN LINKS & IMAGES -->
+<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+[Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
+[Next-url]: https://nextjs.org/
