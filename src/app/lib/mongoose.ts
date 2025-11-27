@@ -5,13 +5,8 @@ declare global {
 }
 
 const isTest = process.env.NODE_ENV === 'test';
-var MONGODB_URI: string | undefined = '';
 
-if (process.env.NODE_ENV == 'production') {
-  MONGODB_URI = process.env.MONGODB_URI_PROD;
-} else {
-  MONGODB_URI = process.env.MONGODB_URI_DEV;
-}
+var MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI && !isTest) {
   throw new Error(
