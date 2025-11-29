@@ -5,23 +5,87 @@ describe('Homepage', () => {
     cy.visit('/');
   });
 
-  describe('Layout and Visual Elements', () => {
-    it('should display the page title and welcome message', () => {
-      // Check the welcome heading
-      cy.get('h2').should('contain.text', 'Welcome');
-      cy.get('h2').should('have.class', 'text-green-600');
+  describe('Homepage - Basic Tests', () => {
+    beforeEach(() => {
+      cy.visit('/');
+    });
 
-      // Check the main title
+    it('should load the homepage successfully', () => {
       cy.get('h1').should('contain.text', 'Fun Recipes');
-      cy.get('h1').should('contain.text', 'for everyone, anytime');
+      cy.get('h2').should('contain.text', 'Welcome');
+      cy.get('button').should('contain.text', 'Find out more');
+    });
+
+    it('should display the welcome message with correct styling', () => {
+      cy.get('h2')
+        .should('contain.text', 'Welcome')
+        .should('have.class', 'text-green-600')
+        .should('have.class', 'font-[family-name:var(--font-lobster)]');
+    });
+
+    it('should display the main heading with correct text', () => {
+      cy.get('h1')
+        .should('contain.text', 'Fun Recipes')
+        .should('contain.text', 'for everyone, anytime');
     });
 
     it('should display the pizza image', () => {
-      // Check that the pizza image is present and has correct attributes
-      cy.get('img[alt="Sliced pizza on a board"]').should('be.visible');
-      cy.get('img[alt="Sliced pizza on a board"]').should('have.attr', 'src');
+      cy.get('img[alt="Sliced pizza on a board"]')
+        .should('be.visible')
+        .should('have.attr', 'src');
     });
 
+    it('should have a working "Find out more" button', () => {
+      cy.get('button')
+        .should('be.visible')
+        .should('contain.text', 'Find out more')
+        .should('have.class', 'bg-green-600');
+    });
+
+    it('should have proper responsive layout classes', () => {
+      cy.get('section').should('have.class', 'grid');
+      cy.get('section').should('have.class', 'md:grid-cols-2');
+    });
+
+    it('should display correctly on mobile viewport', () => {
+      cy.viewport(375, 667);
+
+      cy.get('h1').should('be.visible');
+      cy.get('h2').should('be.visible');
+      cy.get('button').should('be.visible');
+      cy.get('img').should('be.visible');
+    });
+
+    it('should display correctly on tablet viewport', () => {
+      cy.viewport(768, 1024);
+
+      cy.get('h1').should('be.visible');
+      cy.get('button').should('be.visible');
+    });
+
+    it('should have proper button focus styles', () => {
+      cy.get('#find-out-more')
+        .focus()
+        .should('have.focus')
+        .should('have.class', 'focus:ring-2')
+        .should('have.class', 'focus:ring-green-600');
+    });
+
+    it('should have accessible image alt text', () => {
+      cy.get('img').should('have.attr', 'alt', 'Sliced pizza on a board');
+    });
+
+    it('should have proper button icon with aria-hidden', () => {
+      cy.get('button svg').should('have.attr', 'aria-hidden', 'true');
+    });
+
+    it('should maintain layout structure', () => {
+      cy.get('main').should('exist');
+      cy.get('section > div').should('have.length', 2);
+    });
+  });
+
+  describe('Layout and Visual Elements', () => {
     it('should have correct page layout structure', () => {
       // Check main container
       cy.get('main').should('exist');
@@ -91,11 +155,6 @@ describe('Homepage', () => {
     it('should load the page without errors', () => {
       cy.url().should('eq', Cypress.config().baseUrl + '/');
       cy.get('body').should('be.visible');
-    });
-
-    it('should have the pizza image with priority loading', () => {
-      // Check that the image has priority attribute (this gets converted to fetchpriority)
-      cy.get('img[alt="Sliced pizza on a board"]').should('exist');
     });
   });
 
