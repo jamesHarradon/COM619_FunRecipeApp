@@ -4,10 +4,8 @@ const nextConfig = {
     unoptimized: true,
     domains: ['images.unsplash.com'],
   },
-  // Render configuration
-  experimental: {
-    serverComponentsExternalPackages: ['mongoose'],
-  },
+  // Render configuration - moved from experimental
+  serverExternalPackages: ['mongoose'],
 };
 
 export default nextConfig;
