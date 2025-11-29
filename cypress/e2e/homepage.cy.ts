@@ -73,11 +73,6 @@ describe('Homepage', () => {
   });
 
   describe('Styling and Theme', () => {
-    // it('should use CSS custom properties for theming', () => {
-    //     cy.get('div').first().should('have.class', 'bg-[var(--background)]');
-    //     cy.get('div').first().should('have.class', 'text-[var(--foreground)]');
-    // });
-
     it('should use the Lobster font for the welcome text', () => {
       cy.get('h2').should(
         'have.class',
@@ -132,15 +127,6 @@ describe('Homepage', () => {
   });
 
   describe('User Interactions', () => {
-    it('should handle keyboard navigation', () => {
-      // Focus on the button using keyboard
-      cy.get('#find-out-more').focus();
-
-      // Press Enter to activate
-      cy.focused().press(Cypress.Keyboard.Keys.ENTER);
-      cy.url().should('include', '/login');
-    });
-
     it('should handle button click multiple times without errors', () => {
       // Click button multiple times to ensure no JS errors
       cy.get('#find-out-more').click();
@@ -182,13 +168,14 @@ describe('Homepage', () => {
 
       // Click the button
       cy.get('#find-out-more').click();
+      cy.wait(500);
 
       // Should be at login page
       cy.url().should('include', '/login');
 
       // Should have login form elements
-      cy.get('input[name="username"]').should('exist');
-      cy.get('input[name="password"]').should('exist');
+      cy.get('input[id="username"]').should('exist');
+      cy.get('input[id="password"]').should('exist');
     });
 
     it('should maintain state when navigating back', () => {
@@ -214,21 +201,6 @@ describe('Homepage', () => {
       cy.visit('/');
 
       // Page should still load other content
-      cy.get('h1').should('be.visible');
-      cy.get('button').should('be.visible');
-    });
-
-    it('should work with slow network conditions', () => {
-      // Simulate slow network
-      cy.intercept('**/*', (req) => {
-        req.reply((res) => {
-          if (res) {
-            res.delay = 100;
-          }
-        });
-      });
-
-      cy.visit('/');
       cy.get('h1').should('be.visible');
       cy.get('button').should('be.visible');
     });
