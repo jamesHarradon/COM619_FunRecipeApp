@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import { useTheme } from '../../theme';
 import Image from 'next/image';
 import { useUserData } from '../../hooks/useUserData';
@@ -228,6 +228,7 @@ export default function ProfilePage() {
           <div>
             <label className="block text-sm mb-2">Username</label>
             <input
+              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -295,6 +296,7 @@ export default function ProfilePage() {
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <input
+                      id={t}
                       type="radio"
                       name="theme"
                       checked={theme === t}
@@ -316,6 +318,7 @@ export default function ProfilePage() {
                     className="flex items-center gap-2 cursor-pointer"
                   >
                     <input
+                      id={u}
                       type="radio"
                       name="units"
                       checked={units === u}
@@ -329,6 +332,7 @@ export default function ProfilePage() {
             </div>
 
             <button
+              id="signout"
               onClick={handleSignOut}
               className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-md"
             >
@@ -339,6 +343,7 @@ export default function ProfilePage() {
 
         <div className="mt-12 flex justify-end">
           <button
+            id="save"
             onClick={handleSave}
             disabled={saving}
             className="px-6 py-3 text-white font-semibold rounded-lg shadow"
@@ -348,6 +353,33 @@ export default function ProfilePage() {
           </button>
         </div>
       </div>
+      <Toaster
+        position="bottom-center"
+        reverseOrder={false}
+        gutter={8}
+        containerClassName=""
+        containerStyle={{}}
+        toasterId="default"
+        toastOptions={{
+          // Define default options
+          className: '',
+          duration: 5000,
+          removeDelay: 1000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+
+          // Default options for specific types
+          success: {
+            duration: 3000,
+            iconTheme: {
+              primary: 'green',
+              secondary: 'black',
+            },
+          },
+        }}
+      />
     </div>
   );
 }
