@@ -197,8 +197,14 @@ export default function FavouritesPage() {
     );
   }, [recipes, searchTerm]);
 
+  const LoadingState = () => (
+    <div className="p-10 text-center text-[var(--default-font-color)] text-lg animate-pulse">
+      Fetching favourites...
+    </div>
+  );
+
   const FavouritesList = () => {
-    if (filteredRecipes.length === 0) {
+    if (!isLoading && filteredRecipes.length === 0) {
       return (
         <div className="p-5 text-center text-gray-600">
           {searchTerm
@@ -220,7 +226,9 @@ export default function FavouritesPage() {
     RecipeItem.displayName = 'RecipeItem';
 
     const firstImage = recipe.imagesData?.[0];
-    const recipeImage = `data:${firstImage?.contentType};base64,${firstImage?.data}`;
+    const recipeImage = firstImage
+      ? `data:${firstImage.contentType};base64,${firstImage.data}`
+      : '/recipe_placeholder.svg';
     const pendingLike = !!pendingActions[recipe._id]?.like;
     const pendingFav = !!pendingActions[recipe._id]?.favourite;
     const recipeIsLiked = recipe.likedByUser;
@@ -319,7 +327,7 @@ export default function FavouritesPage() {
           searchTerm={searchTerm}
           onSearchChange={handleSearchChange}
         />
-        <FavouritesList />
+        {isLoading ? <LoadingState /> : <FavouritesList />}
       </main>
     </div>
   );
