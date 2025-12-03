@@ -188,14 +188,16 @@ export default function MyRecipePage() {
           </a>
 
           <button
-            className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#FF0000] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
+            className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2
+             text-[var(--default-font-color)] bg-[#FF0000] rounded-md font-medium transition hover:opacity-90
+            active:scale-[0.98] cursor-pointer"
             onClick={() => handleDelete(recipe._id)}
           >
             <Delete className="w-4 h-4 mr-1 sm:mr-2" /> Delete
           </button>
           <button
             className={`flex items-center justify-center min-w-[100px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98]
-               bg-[var(--default-field-color)] text-[var(--default-font-color)] shadow-md hover:shadow-lg hover:bg-gray-10`}
+               bg-[var(--default-field-color)] text-[var(--default-font-color)] shadow-md hover:shadow-lg hover:bg-gray-10 cursor-pointer`}
             onClick={() =>
               !recipe.isPublic
                 ? handleVisibility(recipe._id, 'public')
