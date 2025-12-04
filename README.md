@@ -35,6 +35,7 @@ This is our repository for the COM619 DevOps Assignment, providing access to the
 ## Table of Contents
 * [Getting Started](#getting-started)
 * [Built With](#built-with)
+* [Populating The Database](#populating-the-database)
 
 ## Getting Started
 
