@@ -61,6 +61,29 @@ This section lists any major frameworks/libraries used to during the development
 
 * [![Next][Next.js]][Next-url]
 
+## Populating the database:
+
+In order to add some test data into the data, I have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.
+
+## Running Storybook:
+Storybook is a testing framework that is used as a playground for testing and running UI components. Its development enviroment allows us to create and test components in isolation. It runs separate to the website, so project dependencies do not affect the behaviour of components.
+
+To run storybook, you first need to run `npx playwright install`, once that has successfully installed, to enter the development environment run `npm run storybook`
+
+<p align="center">
+<img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/411963b7-3509-4329-88d7-83e148f51e99" />
+</p>
+
+
+## Running Cypress E2E:
+Cypress is a front-end testing framework used to perform automated  end-to-end testing of web applications. All our cypress tests are located inside COM619_FunRecipeApp/cypress.
+To run, Ensure the website is running using `npm run dev`. Once it is running, open a new terminal and run `npx cypress open`, this will open the Cypress console, then click E2E testing, select one of the two browser choices provided, then press the "Start E2E Testing" button. Inside the "Specs" tab select one of the files and let the tests run.
+
+<p align="center">
+  <img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/1931d1fb-8eb2-478c-a7f5-b74f90727e01" />
+</p>
+
+
 
 ## Learn More
 
@@ -71,7 +94,7 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployed Using Render
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
