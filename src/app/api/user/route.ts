@@ -111,8 +111,82 @@ export async function GET(req: Request) {
 }
 
 /* ============================================
-   POST - Register
+   POST - Register New User
 ============================================ */
+/**
+ * @swagger
+ * /api/user:
+ *   post:
+ *     summary: Register a new user
+ *     description: Create a new user account with username, password and optional profile settings
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - username
+ *               - password
+ *             properties:
+ *               username:
+ *                 type: string
+ *                 description: Unique username for the account
+ *                 minLength: 1
+ *                 example: johndoe
+ *               password:
+ *                 type: string
+ *                 description: Password for the account
+ *                 minLength: 6
+ *                 example: mypassword123
+ *               theme:
+ *                 type: string
+ *                 enum: [light, dark]
+ *                 description: User's preferred theme
+ *                 default: light
+ *               preferredUnits:
+ *                 type: string
+ *                 enum: [metric, imperial]
+ *                 description: User's preferred measurement units
+ *                 default: metric
+ *               profileImage:
+ *                 type: string
+ *                 description: Base64 encoded profile image data (data:image/type;base64,...)
+ *                 example: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABg...
+ *     responses:
+ *       201:
+ *         description: User created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/User'
+ *                 - type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User created successfully
+ *       400:
+ *         description: Invalid input data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               missing_fields:
+ *                 value:
+ *                   error: username and password required
+ *               user_exists:
+ *                 value:
+ *                   error: Username already exists
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function POST(req: Request) {
   try {
     await connectToDatabase();
@@ -150,8 +224,97 @@ export async function POST(req: Request) {
 }
 
 /* ============================================
-   PUT - Update user
+   PUT - Update User Profile
 ============================================ */
+/**
+ * @swagger
+ * /api/user:
+ *   put:
+ *     summary: Update user profile
+ *     description: Update the authenticated user's profile information
+ *     tags: [Users]
+ *     security:
+ *       - SessionAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: username
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Username of the user to update (must match authenticated user)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: User's display name
+ *                 example: John Doe
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: User's email address
+ *                 example: john.doe@example.com
+ *               bio:
+ *                 type: string
+ *                 description: User's biography
+ *                 example: I love cooking and sharing recipes!
+ *               theme:
+ *                 type: string
+ *                 enum: [light, dark]
+ *                 description: User's preferred theme
+ *               preferredUnits:
+ *                 type: string
+ *                 enum: [metric, imperial]
+ *                 description: User's preferred measurement units
+ *               profileImage:
+ *                 type: string
+ *                 description: Base64 encoded profile image data
+ *               password:
+ *                 type: string
+ *                 description: New password (if changing password)
+ *                 minLength: 6
+ *     responses:
+ *       200:
+ *         description: User profile updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/User'
+ *                 - type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User updated successfully
+ *       400:
+ *         description: Invalid input or missing username parameter
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Cannot update another user's profile
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function PUT(req: Request) {
   try {
     await connectToDatabase();

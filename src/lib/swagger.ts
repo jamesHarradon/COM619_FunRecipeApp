@@ -128,6 +128,94 @@ export const getApiDocs = async () => {
               },
             },
           },
+          UserInput: {
+            type: 'object',
+            required: ['username', 'password'],
+            properties: {
+              username: {
+                type: 'string',
+                description: 'Unique username for the account',
+                minLength: 1,
+                example: 'johndoe',
+              },
+              password: {
+                type: 'string',
+                description: 'Password for the account',
+                minLength: 6,
+                example: 'mypassword123',
+              },
+              email: {
+                type: 'string',
+                format: 'email',
+                description: 'User email address',
+                example: 'john.doe@example.com',
+              },
+              name: {
+                type: 'string',
+                description: 'Display name',
+                example: 'John Doe',
+              },
+              bio: {
+                type: 'string',
+                description: 'User biography',
+                example: 'I love cooking and sharing recipes!',
+              },
+              theme: {
+                type: 'string',
+                enum: ['light', 'dark'],
+                description: 'User theme preference',
+                default: 'light',
+              },
+              preferredUnits: {
+                type: 'string',
+                enum: ['metric', 'imperial'],
+                description: 'Preferred measurement units',
+                default: 'metric',
+              },
+              profileImage: {
+                type: 'string',
+                description: 'Base64 encoded profile image data',
+                example: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABg...',
+              },
+            },
+          },
+          UserUpdateInput: {
+            type: 'object',
+            properties: {
+              email: {
+                type: 'string',
+                format: 'email',
+                description: 'User email address',
+              },
+              name: {
+                type: 'string',
+                description: 'Display name',
+              },
+              bio: {
+                type: 'string',
+                description: 'User biography',
+              },
+              theme: {
+                type: 'string',
+                enum: ['light', 'dark'],
+                description: 'User theme preference',
+              },
+              preferredUnits: {
+                type: 'string',
+                enum: ['metric', 'imperial'],
+                description: 'Preferred measurement units',
+              },
+              profileImage: {
+                type: 'string',
+                description: 'Base64 encoded profile image data',
+              },
+              password: {
+                type: 'string',
+                description: 'New password (if changing password)',
+                minLength: 6,
+              },
+            },
+          },
           RecipeInput: {
             type: 'object',
             required: ['title', 'ingredients', 'instructions', 'difficulty'],
