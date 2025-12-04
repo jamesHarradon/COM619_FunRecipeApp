@@ -61,8 +61,7 @@ export const LoggedOut: Story = {
     session: null,
     docs: {
       description: {
-        story:
-          'Navbar appearance when no user is logged in. Shows login/register options in ProfileDropdown.',
+        story: 'Navbar appearance when no user is logged in.',
       },
     },
   },
