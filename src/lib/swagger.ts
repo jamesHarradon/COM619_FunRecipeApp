@@ -54,7 +54,7 @@ export const getApiDocs = async () => {
               },
               estimatedIngredientCost: {
                 type: 'number',
-                description: 'Estimated cost of ingredients in USD',
+                description: 'Estimated cost of ingredients in GBP',
               },
               timeEstimate: {
                 type: 'number',
@@ -229,7 +229,7 @@ export const getApiDocs = async () => {
               estimatedIngredientCost: {
                 type: 'number',
                 minimum: 0,
-                description: 'Estimated cost of ingredients in USD',
+                description: 'Estimated cost of ingredients in GBP',
               },
               timeEstimate: {
                 type: 'number',
@@ -250,7 +250,7 @@ export const getApiDocs = async () => {
               },
               isPublic: {
                 type: 'boolean',
-                default: true,
+                default: false,
                 description: 'Whether recipe should be publicly visible',
               },
             },
@@ -267,7 +267,7 @@ export const getApiDocs = async () => {
               estimatedIngredientCost: {
                 type: 'number',
                 minimum: 0,
-                description: 'Estimated cost of ingredients in USD',
+                description: 'Estimated cost of ingredients in GBP',
               },
               timeEstimate: {
                 type: 'number',
