@@ -26,9 +26,11 @@
     "mongoose": "^8.19.1",
     "next": "15.5.4",
     "next-auth": "^4.24.11",
+    "next-swagger-doc": "^0.4.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-hot-toast": "^2.6.0"
+    "react-hot-toast": "^2.6.0",
+    "swagger-ui-react": "^5.30.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

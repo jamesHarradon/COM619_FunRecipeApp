@@ -6,14 +6,108 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/route';
 
 /**
- * Support GET Parameters
- * 1 - search: text search on title/author
- * 2 - difficulty: filter by difficulty string
- * 3 - sortBy: one of title,difficulty,estimatedIngredientCost,timeEstimate,createdAt,likes
- * 4 - order: asc or desc
- * 5 - id: Get a specific recipes ID
+ * @swagger
+ * /api/recipe:
+ *   get:
+ *     summary: Get recipes with filtering and search
+ *     description: Retrieve recipes with optional filtering by search term, difficulty, cost, time, and sorting options
+ *     tags: [Recipes]
+ *     parameters:
+ *       - in: query
+ *         name: id
+ *         schema:
+ *           type: string
+ *         description: Get a specific recipe by ID
+ *       - in: query
+ *         name: username
+ *         schema:
+ *           type: string
+ *         description: Username for accessing private recipes
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Text search on recipe title and author
+ *       - in: query
+ *         name: author
+ *         schema:
+ *           type: string
+ *         description: Filter by recipe author username
+ *       - in: query
+ *         name: difficulty
+ *         schema:
+ *           type: string
+ *           enum: [Easy, Medium, Hard]
+ *         description: Filter by difficulty level
+ *       - in: query
+ *         name: min_cost
+ *         schema:
+ *           type: number
+ *         description: Minimum ingredient cost filter
+ *       - in: query
+ *         name: max_cost
+ *         schema:
+ *           type: number
+ *         description: Maximum ingredient cost filter
+ *       - in: query
+ *         name: min_time
+ *         schema:
+ *           type: number
+ *         description: Minimum cooking time filter (minutes)
+ *       - in: query
+ *         name: max_time
+ *         schema:
+ *           type: number
+ *         description: Maximum cooking time filter (minutes)
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [title, difficulty, estimatedIngredientCost, timeEstimate, createdAt, likes]
+ *           default: createdAt
+ *         description: Field to sort by
+ *       - in: query
+ *         name: order
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
+ *         description: Sort order
+ *       - in: query
+ *         name: showPrivate
+ *         schema:
+ *           type: string
+ *         description: Include private recipes (requires authentication)
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               oneOf:
+ *                 - $ref: '#/components/schemas/Recipe'
+ *                 - type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Recipe'
+ *       403:
+ *         description: Access denied to private recipe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Recipe not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-
 export async function GET(req: Request) {
   // Connect to the database
   await connectToDatabase();
@@ -275,7 +369,45 @@ export async function GET(req: Request) {
 }
 
 /**
- * CREATE a recipe - must be signed in
+ * @swagger
+ * /api/recipe:
+ *   post:
+ *     summary: Create a new recipe
+ *     description: Create a new recipe (requires authentication)
+ *     tags: [Recipes]
+ *     security:
+ *       - SessionAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RecipeInput'
+ *     responses:
+ *       201:
+ *         description: Recipe created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Recipe'
+ *       400:
+ *         description: Invalid input data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(req: Request) {
   try {

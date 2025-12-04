@@ -34,8 +34,42 @@ function parseImageField(profileImage: any) {
 }
 
 /* ============================================
-   GET
+   GET User Information
 ============================================ */
+/**
+ * @swagger
+ * /api/user:
+ *   get:
+ *     summary: Get user information
+ *     description: Get user profile information by username
+ *     tags: [Users]
+ *     parameters:
+ *       - in: query
+ *         name: username
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Username to get profile for
+ *     responses:
+ *       200:
+ *         description: User profile retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 export async function GET(req: Request) {
   await connectToDatabase();
   const url = new URL(req.url);
