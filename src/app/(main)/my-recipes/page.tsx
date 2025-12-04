@@ -131,8 +131,14 @@ export default function MyRecipePage() {
     );
   }, [recipes, searchTerm]);
 
+  const LoadingState = () => (
+    <div className="p-10 text-center text-[var(--default-font-color)] text-lg animate-pulse">
+      Fetching your recipes...
+    </div>
+  );
+
   const UserRecipesList = () => {
-    if (filteredRecipes.length === 0) {
+    if (!isLoading && filteredRecipes.length === 0) {
       return (
         <div className="p-5 text-center text-gray-600">
           {searchTerm
@@ -154,7 +160,9 @@ export default function MyRecipePage() {
     RecipeItem.displayName = 'RecipeItem';
 
     const firstImage = recipe.imagesData?.[0];
-    const recipeImage = `data:${firstImage?.contentType};base64,${firstImage?.data}`;
+    const recipeImage = firstImage
+      ? `data:${firstImage.contentType};base64,${firstImage.data}`
+      : '/recipe_placeholder.svg';
     const isAuthed = !!session?.user?.username;
 
     return (
@@ -188,14 +196,16 @@ export default function MyRecipePage() {
           </a>
 
           <button
-            className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2 text-[var(--default-font-color)] bg-[#FF0000] rounded-md font-medium transition hover:opacity-90 active:scale-[0.98]"
+            className="flex-1 sm:flex-none flex items-center justify-center p-2 sm:px-3 sm:py-2
+             text-[var(--default-font-color)] bg-[#FF0000] rounded-md font-medium transition hover:opacity-90
+            active:scale-[0.98] cursor-pointer"
             onClick={() => handleDelete(recipe._id)}
           >
             <Delete className="w-4 h-4 mr-1 sm:mr-2" /> Delete
           </button>
           <button
             className={`flex items-center justify-center min-w-[100px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98]
-               bg-[var(--default-field-color)] text-[var(--default-font-color)] shadow-md hover:shadow-lg hover:bg-gray-10`}
+               bg-[var(--default-field-color)] text-[var(--default-font-color)] shadow-md hover:shadow-lg hover:bg-gray-10 cursor-pointer`}
             onClick={() =>
               !recipe.isPublic
                 ? handleVisibility(recipe._id, 'public')
@@ -238,7 +248,7 @@ export default function MyRecipePage() {
           searchTerm={searchTerm}
           onSearchChange={handleSearchChange}
         />
-        <UserRecipesList />
+        {isLoading ? <LoadingState /> : <UserRecipesList />}
       </main>
     </div>
   );
