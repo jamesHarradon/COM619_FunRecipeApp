@@ -15,7 +15,7 @@ export const getApiDocs = async () => {
         {
           url:
             process.env.NODE_ENV === 'production'
-              ? 'https://your-domain.com'
+              ? 'https://com619-funrecipeapp.onrender.com/'
               : 'http://localhost:3000',
           description:
             process.env.NODE_ENV === 'production'
@@ -255,6 +255,80 @@ export const getApiDocs = async () => {
               },
             },
           },
+          RecipeUpdateInput: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', description: 'Recipe title' },
+              difficulty: {
+                type: 'string',
+                enum: ['Easy', 'Medium', 'Hard'],
+                description: 'Recipe difficulty level',
+              },
+              estimatedIngredientCost: {
+                type: 'number',
+                minimum: 0,
+                description: 'Estimated cost of ingredients in USD',
+              },
+              timeEstimate: {
+                type: 'number',
+                minimum: 1,
+                description: 'Estimated cooking time in minutes',
+              },
+              ingredients: {
+                type: 'array',
+                items: { type: 'string' },
+                description: 'List of ingredients',
+              },
+              instructions: {
+                type: 'array',
+                items: { type: 'string' },
+                description: 'Cooking instructions',
+              },
+              isPublic: {
+                type: 'boolean',
+                description: 'Whether recipe should be publicly visible',
+              },
+              imagesData: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    contentType: {
+                      type: 'string',
+                      example: 'image/jpeg',
+                      description: 'MIME type of the image',
+                    },
+                    data: {
+                      type: 'string',
+                      description: 'Base64 encoded image data',
+                      example: 'data:image/jpeg;base64,/9j/4AAQSkZJRg...',
+                    },
+                  },
+                },
+                description: 'Recipe images',
+              },
+            },
+          },
+          CommentInput: {
+            type: 'object',
+            required: ['action', 'username', 'text'],
+            properties: {
+              action: {
+                type: 'string',
+                enum: ['comment'],
+                description: 'Action type for adding comment',
+              },
+              username: {
+                type: 'string',
+                description: 'Username of the commenter',
+              },
+              text: {
+                type: 'string',
+                minLength: 1,
+                description: 'Comment text content',
+              },
+            },
+          },
         },
       },
       tags: [
@@ -265,10 +339,6 @@ export const getApiDocs = async () => {
         {
           name: 'Users',
           description: 'User management endpoints',
-        },
-        {
-          name: 'Authentication',
-          description: 'Authentication endpoints',
         },
       ],
     },

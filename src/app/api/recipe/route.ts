@@ -431,7 +431,132 @@ export async function POST(req: Request) {
 }
 
 /**
- * UPDATE a recipe - must be signed in and owner
+ * @swagger
+ * /api/recipe:
+ *   put:
+ *     summary: Update recipe or add comment
+ *     description: Update a recipe (author only) or add a comment (any authenticated user)
+ *     tags: [Recipes]
+ *     security:
+ *       - SessionAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Recipe ID to update
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *               - type: object
+ *                 title: Update Recipe
+ *                 description: Update recipe content (author only)
+ *                 properties:
+ *                   title:
+ *                     type: string
+ *                     description: Recipe title
+ *                   difficulty:
+ *                     type: string
+ *                     enum: [Easy, Medium, Hard]
+ *                     description: Recipe difficulty level
+ *                   estimatedIngredientCost:
+ *                     type: number
+ *                     minimum: 0
+ *                     description: Estimated cost of ingredients
+ *                   timeEstimate:
+ *                     type: number
+ *                     minimum: 1
+ *                     description: Estimated cooking time in minutes
+ *                   ingredients:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *                     description: List of ingredients
+ *                   instructions:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *                     description: Cooking instructions
+ *                   isPublic:
+ *                     type: boolean
+ *                     description: Whether recipe should be publicly visible
+ *                   imagesData:
+ *                     type: array
+ *                     items:
+ *                       type: object
+ *                       properties:
+ *                         contentType:
+ *                           type: string
+ *                           example: image/jpeg
+ *                         data:
+ *                           type: string
+ *                           description: Base64 encoded image data
+ *                           example: data:image/jpeg;base64,/9j/4AAQSkZJRg...
+ *                     description: Recipe images
+ *               - type: object
+ *                 title: Add Comment
+ *                 description: Add a comment to the recipe
+ *                 required: [action, username, text]
+ *                 properties:
+ *                   action:
+ *                     type: string
+ *                     enum: [comment]
+ *                     description: Action type for adding comment
+ *                   username:
+ *                     type: string
+ *                     description: Username of commenter
+ *                   text:
+ *                     type: string
+ *                     description: Comment text
+ *                     minLength: 1
+ *     responses:
+ *       200:
+ *         description: Recipe updated or comment added successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Recipe'
+ *       400:
+ *         description: Missing required parameters or invalid data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               missing_id:
+ *                 value:
+ *                   error: Missing id param
+ *               missing_comment_data:
+ *                 value:
+ *                   error: Missing comment data
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Not authorized to update this recipe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Recipe not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function PUT(req: Request) {
   try {
