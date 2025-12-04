@@ -1,28 +1,3 @@
-// describe('Favourites Page ', () => {
-//   let recipeId: string;
-
-//    beforeEach(() => {
-//     // Reset database before each test
-//     cy.exec('npm run populate');
-
-//     // Visit search page and get the first recipe ID
-//     cy.visit('/favourites');
-//     cy.get('article', { timeout: 30000 }).should('exist');
-
-//     // Get the first recipe's "Cook Now!" link and extract the ID
-//     cy.get('article')
-//       .first()
-//       .within(() => {
-//         cy.contains('Cook Now!')
-//           .should('have.attr', 'href')
-//           .then((href) => {
-//             recipeId = (href as string).split('/recipe/')[1];
-//           });
-//       });
-//   });
-
-// });
-
 describe('Favourites Page', () => {
   const mockUser = {
     username: 'testuser',
