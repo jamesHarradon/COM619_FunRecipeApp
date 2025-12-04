@@ -58,6 +58,9 @@ const Navbar: React.FC = () => {
         <button onClick={() => router.push('/about-us')} style={navButtonStyle}>
           About Us
         </button>
+        <button onClick={() => router.push('/api-docs')} style={navButtonStyle}>
+          API Docs
+        </button>
       </div>
 
       {/* Right Side - Profile Placeholder */}
