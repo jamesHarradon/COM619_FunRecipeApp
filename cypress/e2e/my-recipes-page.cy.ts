@@ -40,7 +40,7 @@ describe('My Recipes Page - Logged in', () => {
     cy.wait('@fetchRecipes');
   });
 
-  it('renders the recipe list', () => {
+  it('renders my recipes list', () => {
     cy.contains('Pasta').should('exist');
     cy.contains('Chocolate Cake').should('exist');
   });
