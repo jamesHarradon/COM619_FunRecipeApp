@@ -204,7 +204,13 @@ export default function FavouritesPage() {
   );
 
   const FavouritesList = () => {
-    if (!isLoading && filteredRecipes.length === 0) {
+    if (status == 'unauthenticated') {
+      return (
+        <div className="p-5 text-center text-gray-600">
+          {'Please Login or Create an account to add favourites'}
+        </div>
+      );
+    } else if (!isLoading && filteredRecipes.length === 0) {
       return (
         <div className="p-5 text-center text-gray-600">
           {searchTerm
