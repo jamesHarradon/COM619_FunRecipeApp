@@ -140,7 +140,7 @@ export default function MyRecipePage() {
   const UserRecipesList = () => {
     if (!isLoading && filteredRecipes.length === 0) {
       return (
-        <div className="p-5 text-center text-gray-600">
+        <div className="p-5 text-center text-[var(--default-font-color)]">
           {searchTerm
             ? 'No recipes found matching your search.'
             : 'Your recipe list is currently empty.'}

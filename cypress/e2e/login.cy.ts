@@ -1,0 +1,44 @@
+describe('Login Page', () => {
+  beforeEach(() => {
+    cy.visit('/login');
+  });
+
+  it('should display validation errors if login fails', () => {
+    cy.intercept('POST', '/api/auth/callback/credentials', {
+      statusCode: 200,
+      body: { error: 'Invalid username or password' },
+    }).as('loginRequest');
+
+    cy.get('input#username').type('wronguser');
+    cy.get('input#password').type('wrongpass');
+    cy.get('button[type="submit"]').click();
+
+    cy.wait('@loginRequest');
+    cy.contains('Invalid username or password').should('be.visible');
+  });
+
+  it('should redirect on successful login', () => {
+    cy.intercept('POST', '/api/auth/callback/credentials', {
+      statusCode: 200,
+      body: { ok: true },
+    }).as('loginRequest');
+
+    cy.get('input#username').type('correct');
+    cy.get('input#password').type('secret');
+    cy.get('button[type="submit"]').click();
+
+    cy.wait('@loginRequest');
+
+    cy.url().should('include', '/my-recipes');
+  });
+
+  it('should navigate to register page', () => {
+    cy.contains('Create').click();
+    cy.url().should('include', '/register');
+  });
+
+  it('should go back home as guest', () => {
+    cy.contains('Continue as Guest').click();
+    cy.url().should('eq', `${Cypress.config().baseUrl}/`);
+  });
+});

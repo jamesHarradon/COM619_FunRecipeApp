@@ -1,23 +1,28 @@
 'use client';
+
+import React from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-export default function DashboardPage() {
+const DashboardPage: React.FC = () => {
   const router = useRouter();
+
   return (
     <div className="h-[calc(100vh-70px)] overflow-hidden flex flex-col bg-[var(--background)] text-[var(--foreground)]">
       <main className="flex-1 flex items-center overflow-hidden">
         <section className="w-full grid md:grid-cols-2 h-full overflow-hidden">
-          {/* Left panel: copy */}
+          {/* Left panel */}
           <div className="px-8 sm:px-12 py-14 md:py-20 flex flex-col justify-center gap-6 bg-[var(--background)] text-[var(--foreground)]">
             <h2 className="text-green-600 text-6xl font-semibold tracking-wide font-[family-name:var(--font-lobster)]">
               Welcome
             </h2>
+
             <h1 className="text-4xl leading-tight sm:text-7xl text-[var(--foreground)]">
               Fun Recipes
               <br />
               <span className="font-normal">for everyone, anytime</span>
             </h1>
+
             <div>
               <button
                 id="find-out-more"
@@ -42,7 +47,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Right panel: image */}
+          {/* Right panel */}
           <div className="relative h-full w-full">
             <Image
               src="/images/pizza.jpg"
@@ -57,4 +62,6 @@ export default function DashboardPage() {
       </main>
     </div>
   );
-}
+};
+
+export default DashboardPage;
