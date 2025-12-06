@@ -3,6 +3,22 @@
 [![Unlicense License][license-shield]][license-url]
 
 # Fun Recipes
+<p align="center">
+<img width="1000" height="500" alt="image" src="https://github.com/user-attachments/assets/056285e2-ac40-43a9-8af1-a9450206db30" />
+</p>
+
+<p align="center">
+<img width="1000" height="500" alt="image" src="https://github.com/user-attachments/assets/c1007cfa-5a44-4a54-9fcf-7a5f22870862" />
+</p>
+
+
+
+<!-- TABLE OF CONTENTS -->
+## Table of Contents
+* [Overview](README.md#overview)
+* [Getting Started](README.md#getting-started)
+* [Built Using](README.md#built-using)
+* [Populating The Database](README.md#populating-the-database)
 
 ## Overview
 FunRecipes is a dynamic, crowd-sourced platform designed to provide culinary authors to share their recipes and connect cooks with a vast, curated library of accessible recipes.
@@ -50,17 +66,28 @@ This is our repository for the COM619 DevOps Assignment, providing access to the
 </a>
 
 
-<!-- TABLE OF CONTENTS -->
-## Table of Contents
-* [Getting Started](#getting-started)
-* [Built With](#built-with)
-* [Populating The Database](#populating-the-database)
-  
+### Built using
+The following languages, frameworks and tools have helped us develop this website
+* [![Typescript][Typescript.org]][Typescript-url]
+* [![Next][Next.js]][Next-url]
+* [![React][React.js]][React-url]
+* [![Mongo][MongoDB]][Mongo-url]
+* [![Cypress][Cypress.io]][Cypress-url]
+* [![Storybook][Storybook.js]][Storybook-url]
+* [![NextAuth][Nextauth.js]][Nextauth-url]
+
+
+
 
 ## Getting Started
+EIther download the zip file or clone it from Github and run the following inside the directory:
 
-First, run the development server:
+To retrieve all the required packages
+```bash
+npm install
+```
 
+To run the development server:
 ```bash
 npm run dev
 # or
@@ -74,18 +101,16 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 
-### Built With
-This section lists any major frameworks/libraries used to during the development of this project.
+## Deployed with Render
+Render allows us to quickly deploy our site without the issues of server management or setting up a DNS. Once all code is passed by our automated pipeline jobs and merged into the main branch, the production site gets updated. We have created two separate databases one for production and development
 
-* [![Next][Next.js]][Next-url]
+## Populating the database
 
-## Populating the database:
-
-In order to add some test data into the data, I have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.
+In order to add some test data into the data, WE have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this, just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.
 
 ## Testing
 
-### Running Storybook:
+### Running Storybook
 Storybook is a testing framework that is used as a playground for testing and running UI components. Its development enviroment allows us to create and test components in isolation. It runs separate to the website, so project dependencies do not affect the behaviour of components.
 
 To run storybook, you first need to run `npx playwright install`, once that has successfully installed, to enter the development environment run `npm run storybook`
@@ -95,7 +120,7 @@ To run storybook, you first need to run `npx playwright install`, once that has 
 </p>
 
 
-### Running Cypress E2E:
+### Running Cypress E2E
 Cypress is a front-end testing framework used to perform automated  end-to-end testing of web applications. All our cypress tests are located inside COM619_FunRecipeApp/cypress.
 To run, Ensure the website is running using `npm run dev`. Once it is running, open a new terminal and run `npx cypress open`, this will open the Cypress console, then click E2E testing, select one of the two browser choices provided, then press the "Start E2E Testing" button. Inside the "Specs" tab select one of the files and let the tests run.
 
@@ -105,26 +130,22 @@ To run, Ensure the website is running using `npm run dev`. Once it is running, o
 
 
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deployed Using Render
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+[Typescript.org]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
+[Typescript-url]: https://www.typescriptlang.org/
 [Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
 [Next-url]: https://nextjs.org/
+[React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
+[React-url]: https://reactjs.org/
+[Cypress.io]: https://img.shields.io/badge/cypress-%23E5E5E5?style=for-the-badge&logo=cypress&logoColor=058a5e
+[Cypress-url]:https://www.cypress.io/#create
+[MongoDB]: https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white
+[Mongo-url]: https://www.mongodb.com
+[Storybook.js]: https://img.shields.io/badge/Storybook-FF4785?style=for-the-badge&logo=storybook&logoColor=white
+[Storybook-url]: https://storybook.js.org/
+[Nextauth.js]: https://img.shields.io/badge/NextAuth.js-000000?style=for-the-badge&logo=nextauth&logoColor=white
+[Nextauth-url]: https://next-auth.js.org/
 [contributors-shield]: https://img.shields.io/github/contributors/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
 [contributors-url]: https://github.com/jamesHarradon/COM619_FunRecipeApp/graphs/contributors
 [issues-shield]: https://img.shields.io/github/issues/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
