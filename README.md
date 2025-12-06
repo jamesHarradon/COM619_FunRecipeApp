@@ -12,7 +12,7 @@ We provide authors with powerful tools to transform their ideas into polished, s
 * Media Integration: Upload high-quality photos to showcase the final dish, to show other cooks what's cooking.
 
 FunRecipes makes cooking easier, more accessible, and more interactive for everyone:
-*Vast, Searchable Library: Users can easily discover new meals using powerful filtering tools (by cuisine, cost, preparation time, etc.) to find the perfect recipe for any occasion.
+* Vast, Searchable Library: Users can easily discover new meals using powerful filtering tools (by cuisine, cost, preparation time, etc.) to find the perfect recipe for any occasion.
 * "Cook Now" Mode: Access recipes in a dedicated, distraction-free cooking interface that features large text and image making following steps seamless in the kitchen.
 * Personal Recipe Collections: Save favorite recipes for future access.
 * Public Review and Feedback Loop: Foster a vibrant community through public reviews and comments. Users can like their favourite recipes, provide constructive feedback, or share successes and modifications, creating a rewarding cycle of recognition and improvement for the author and letting other users know what's popular.
