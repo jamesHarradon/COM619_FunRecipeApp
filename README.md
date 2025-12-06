@@ -1,7 +1,26 @@
+[![Contributors][contributors-shield]][contributors-url]
+[![Issues][issues-shield]][issues-url]
+[![Unlicense License][license-shield]][license-url]
+
+# Fun Recipes
+
 ## Overview
-This is our repository for the COM619 DevOps Assignment, providing access to the codebase, pipelines and project board.
+FunRecipes is a dynamic, crowd-sourced platform designed to provide culinary authors to share their recipes and connect cooks with a vast, curated library of accessible recipes.
+We provide authors with powerful tools to transform their ideas into polished, shareable recipes:
+* Comprehensive Recipe Editor: Our intuitive, feature-rich editor streamlines the creation process. Authors can quickly add and format recipes, including rich text descriptions, cost estimations, and preparation times.
+* Ingredient Management: Easily input and adjust ingredients with intelligent parsing features, allowing for easy management and quick unit conversions, ensuring accuracy and mitigrating measuring units confusion between users.
+* Media Integration: Upload high-quality photos to showcase the final dish, to show other cooks what's cooking.
+
+FunRecipes makes cooking easier, more accessible, and more interactive for everyone:
+*Vast, Searchable Library: Users can easily discover new meals using powerful filtering tools (by cuisine, cost, preparation time, etc.) to find the perfect recipe for any occasion.
+* "Cook Now" Mode: Access recipes in a dedicated, distraction-free cooking interface that features large text and image making following steps seamless in the kitchen.
+* Personal Recipe Collections: Save favorite recipes for future access.
+* Public Review and Feedback Loop: Foster a vibrant community through public reviews and comments. Users can like their favourite recipes, provide constructive feedback, or share successes and modifications, creating a rewarding cycle of recognition and improvement for the author and letting other users know what's popular.
+* Ingredient Conversions: No matter whether the user uses metric or imperial, Fun Recipes intelligently converts between the two
 
 ### Contributors:
+This is our repository for the COM619 DevOps Assignment, providing access to the codebase, pipelines and project board.
+
 <a href="https://github.com/jamesHarradon">
   <img src="https://github.com/jamesHarradon.png?size=100" 
        width="50" 
@@ -36,6 +55,7 @@ This is our repository for the COM619 DevOps Assignment, providing access to the
 * [Getting Started](#getting-started)
 * [Built With](#built-with)
 * [Populating The Database](#populating-the-database)
+  
 
 ## Getting Started
 
@@ -54,7 +74,7 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 
-## Built With
+### Built With
 This section lists any major frameworks/libraries used to during the development of this project.
 
 * [![Next][Next.js]][Next-url]
@@ -63,7 +83,9 @@ This section lists any major frameworks/libraries used to during the development
 
 In order to add some test data into the data, I have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.
 
-## Running Storybook:
+## Testing
+
+### Running Storybook:
 Storybook is a testing framework that is used as a playground for testing and running UI components. Its development enviroment allows us to create and test components in isolation. It runs separate to the website, so project dependencies do not affect the behaviour of components.
 
 To run storybook, you first need to run `npx playwright install`, once that has successfully installed, to enter the development environment run `npm run storybook`
@@ -73,7 +95,7 @@ To run storybook, you first need to run `npx playwright install`, once that has 
 </p>
 
 
-## Running Cypress E2E:
+### Running Cypress E2E:
 Cypress is a front-end testing framework used to perform automated  end-to-end testing of web applications. All our cypress tests are located inside COM619_FunRecipeApp/cypress.
 To run, Ensure the website is running using `npm run dev`. Once it is running, open a new terminal and run `npx cypress open`, this will open the Cypress console, then click E2E testing, select one of the two browser choices provided, then press the "Start E2E Testing" button. Inside the "Specs" tab select one of the files and let the tests run.
 
@@ -103,3 +125,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
 [Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
 [Next-url]: https://nextjs.org/
+[contributors-shield]: https://img.shields.io/github/contributors/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
+[contributors-url]: https://github.com/jamesHarradon/COM619_FunRecipeApp/graphs/contributors
+[issues-shield]: https://img.shields.io/github/issues/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
+[issues-url]: https://github.com/jamesHarradon/COM619_FunRecipeApp/issues
+[license-shield]: https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=for-the-badge
+[license-url]: http://www.apache.org/licenses/LICENSE-2.0.txt
