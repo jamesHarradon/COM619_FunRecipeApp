@@ -10,7 +10,7 @@ describe('Login Page', () => {
         ok: false,
         error: 'Invalid username or password',
         status: 401,
-        url: null,
+        url: 'http://localhost:3000/login',
       },
     }).as('loginRequest');
 
@@ -30,7 +30,7 @@ describe('Login Page', () => {
         ok: true,
         error: null,
         status: 200,
-        url: '/my-recipes',
+        url: 'http://localhost:3000/my-recipes',
       },
     }).as('loginRequest');
 
