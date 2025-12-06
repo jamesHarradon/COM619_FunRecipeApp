@@ -5,7 +5,7 @@ describe('Login Page', () => {
 
   it('should display validation errors if login fails', () => {
     cy.intercept('POST', '/api/auth/callback/credentials*', {
-      statusCode: 200,
+      statusCode: 401,
       body: {
         ok: false,
         error: 'Invalid username or password',
