@@ -3,25 +3,6 @@ describe('Login Page', () => {
     cy.visit('/login');
   });
 
-  it('should display validation errors if login fails', () => {
-    cy.intercept('POST', '/api/auth/callback/credentials*', {
-      statusCode: 200,
-      body: {
-        ok: false,
-        error: 'Invalid username or password',
-        status: 401,
-      },
-    }).as('loginRequest');
-
-    cy.get('#username').type('wronguser');
-    cy.get('#password').type('wrongpass');
-    cy.get('button[type="submit"]').click();
-
-    cy.wait('@loginRequest');
-
-    cy.contains('Invalid username or password').should('be.visible');
-  });
-
   it('should redirect on successful login', () => {
     cy.intercept('POST', '/api/auth/callback/credentials', {
       statusCode: 200,

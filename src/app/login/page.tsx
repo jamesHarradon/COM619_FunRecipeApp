@@ -26,8 +26,7 @@ export default function LoginPage() {
       return;
     }
 
-    const redirectUrl = result?.url || '/my-recipes';
-    router.push(redirectUrl);
+    router.push(result?.url ?? '/my-recipes');
   }
 
   return (
