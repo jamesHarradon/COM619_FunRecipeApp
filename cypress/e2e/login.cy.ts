@@ -4,13 +4,13 @@ describe('Login Page', () => {
   });
 
   it('should display validation errors if login fails', () => {
-    cy.intercept('POST', '/api/auth/callback/credentials', {
+    cy.intercept('POST', '/api/auth/callback/credentials*', {
       statusCode: 200,
       body: {
         ok: false,
         error: 'Invalid username or password',
         status: 401,
-        url: 'http://localhost:3000/login',
+        url: null,
       },
     }).as('loginRequest');
 
