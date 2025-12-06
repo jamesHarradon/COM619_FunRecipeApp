@@ -74,9 +74,8 @@ The following languages, frameworks and tools have helped us develop this websit
 * [![Mongo][MongoDB]][Mongo-url]
 * [![Cypress][Cypress.io]][Cypress-url]
 * [![Storybook][Storybook.js]][Storybook-url]
+* [![Jest][Jest.js]][Jest-url]
 * [![NextAuth][Nextauth.js]][Nextauth-url]
-
-
 
 
 ## Getting Started
@@ -109,6 +108,10 @@ Render allows us to quickly deploy our site without the issues of server managem
 In order to add some test data into the data, WE have created a script that generates 3 recipes and 3 users, under /src/scripts/populate.ts. To run this, just run `npm run populate`. This will also clear all data in the database at the beginning. Note prior to running the command, the development server needs to be running.
 
 ## Testing
+
+### Running Jest Unit Tests
+Jest is an open-source JavaScript testing framework designed, requiring minimal configuration, and comes with a built-in test runner. To begin running the tests,
+`npm run test`
 
 ### Running Storybook
 Storybook is a testing framework that is used as a playground for testing and running UI components. Its development enviroment allows us to create and test components in isolation. It runs separate to the website, so project dependencies do not affect the behaviour of components.
@@ -149,7 +152,6 @@ You can find the full text of the license in this repository by visiting the off
 
 
 <!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
 [Typescript.org]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
 [Typescript-url]: https://www.typescriptlang.org/
 [Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
@@ -162,6 +164,8 @@ You can find the full text of the license in this repository by visiting the off
 [Mongo-url]: https://www.mongodb.com
 [Storybook.js]: https://img.shields.io/badge/Storybook-FF4785?style=for-the-badge&logo=storybook&logoColor=white
 [Storybook-url]: https://storybook.js.org/
+[Jest.js]: https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white
+[Jest-url]: https://jestjs.io/
 [Nextauth.js]: https://img.shields.io/badge/NextAuth.js-000000?style=for-the-badge&logo=nextauth&logoColor=white
 [Nextauth-url]: https://next-auth.js.org/
 [contributors-shield]: https://img.shields.io/github/contributors/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
