@@ -6,14 +6,108 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/route';
 
 /**
- * Support GET Parameters
- * 1 - search: text search on title/author
- * 2 - difficulty: filter by difficulty string
- * 3 - sortBy: one of title,difficulty,estimatedIngredientCost,timeEstimate,createdAt,likes
- * 4 - order: asc or desc
- * 5 - id: Get a specific recipes ID
+ * @swagger
+ * /api/recipe:
+ *   get:
+ *     summary: Get recipes with filtering and search
+ *     description: Retrieve recipes with optional filtering by search term, difficulty, cost, time, and sorting options
+ *     tags: [Recipes]
+ *     parameters:
+ *       - in: query
+ *         name: id
+ *         schema:
+ *           type: string
+ *         description: Get a specific recipe by ID
+ *       - in: query
+ *         name: username
+ *         schema:
+ *           type: string
+ *         description: Username for accessing private recipes
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Text search on recipe title and author
+ *       - in: query
+ *         name: author
+ *         schema:
+ *           type: string
+ *         description: Filter by recipe author username
+ *       - in: query
+ *         name: difficulty
+ *         schema:
+ *           type: string
+ *           enum: [Easy, Medium, Hard]
+ *         description: Filter by difficulty level
+ *       - in: query
+ *         name: min_cost
+ *         schema:
+ *           type: number
+ *         description: Minimum ingredient cost filter
+ *       - in: query
+ *         name: max_cost
+ *         schema:
+ *           type: number
+ *         description: Maximum ingredient cost filter
+ *       - in: query
+ *         name: min_time
+ *         schema:
+ *           type: number
+ *         description: Minimum cooking time filter (minutes)
+ *       - in: query
+ *         name: max_time
+ *         schema:
+ *           type: number
+ *         description: Maximum cooking time filter (minutes)
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           enum: [title, difficulty, estimatedIngredientCost, timeEstimate, createdAt, likes]
+ *           default: createdAt
+ *         description: Field to sort by
+ *       - in: query
+ *         name: order
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
+ *         description: Sort order
+ *       - in: query
+ *         name: showPrivate
+ *         schema:
+ *           type: string
+ *         description: Include private recipes (requires authentication)
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               oneOf:
+ *                 - $ref: '#/components/schemas/Recipe'
+ *                 - type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Recipe'
+ *       403:
+ *         description: Access denied to private recipe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Recipe not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-
 export async function GET(req: Request) {
   // Connect to the database
   await connectToDatabase();
@@ -32,12 +126,18 @@ export async function GET(req: Request) {
   const sortBy = url.searchParams.get('sortBy') || 'createdAt';
   const order = (url.searchParams.get('order') || 'desc').toLowerCase();
 
+  const showPrivate = url.searchParams.get('showPrivate');
+
   // ---------- SINGLE RECIPE ----------
   if (id) {
     // If ID is provided, return only that recipe
     const recipe = (await Recipe.findById(id).lean()) as any;
     if (!recipe)
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+    if (!recipe.isPublic && recipe.authorUsername != username) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
 
     // collect usernames to fetch images - this includes the recipe author and comments by other users
     const usernamesSet = new Set<string>();
@@ -116,11 +216,34 @@ export async function GET(req: Request) {
 
   // ---------- RECIPE LIST ----------
   const filter: any = {};
+
+  if (!showPrivate) {
+    // If showPrivate is false (default), only return public recipes
+    filter.isPublic = true;
+  } else if (username) {
+    // return public recipes OR recipes authored by the current user
+    filter.$or = [{ isPublic: true }, { authorUsername: username }];
+  } else {
+    filter.isPublic = true;
+  }
+
   if (search) {
-    filter.$or = [
+    const searchCondition = [
       { title: { $regex: search, $options: 'i' } },
       { authorUsername: { $regex: search, $options: 'i' } },
     ];
+
+    // Combine with existing filter (if any, like isPublic/private access)
+    if (filter.$or) {
+      // If we already have an $or (for showPrivate and username), we need to AND the search conditions
+      filter.$and = [
+        { $or: filter.$or }, // Existing OR condition for visibility
+        { $or: searchCondition }, // New OR condition for search terms
+      ];
+      delete filter.$or;
+    } else {
+      filter.$or = searchCondition;
+    }
   }
   if (difficulty) filter.difficulty = difficulty;
   if (author) filter.authorUsername = author;
@@ -246,7 +369,45 @@ export async function GET(req: Request) {
 }
 
 /**
- * CREATE a recipe - must be signed in
+ * @swagger
+ * /api/recipe:
+ *   post:
+ *     summary: Create a new recipe
+ *     description: Create a new recipe (requires authentication)
+ *     tags: [Recipes]
+ *     security:
+ *       - SessionAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RecipeInput'
+ *     responses:
+ *       201:
+ *         description: Recipe created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Recipe'
+ *       400:
+ *         description: Invalid input data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function POST(req: Request) {
   try {
@@ -270,7 +431,132 @@ export async function POST(req: Request) {
 }
 
 /**
- * UPDATE a recipe - must be signed in and owner
+ * @swagger
+ * /api/recipe:
+ *   put:
+ *     summary: Update recipe or add comment
+ *     description: Update a recipe (author only) or add a comment (any authenticated user)
+ *     tags: [Recipes]
+ *     security:
+ *       - SessionAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Recipe ID to update
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *               - type: object
+ *                 title: Update Recipe
+ *                 description: Update recipe content (author only)
+ *                 properties:
+ *                   title:
+ *                     type: string
+ *                     description: Recipe title
+ *                   difficulty:
+ *                     type: string
+ *                     enum: [Easy, Medium, Hard]
+ *                     description: Recipe difficulty level
+ *                   estimatedIngredientCost:
+ *                     type: number
+ *                     minimum: 0
+ *                     description: Estimated cost of ingredients
+ *                   timeEstimate:
+ *                     type: number
+ *                     minimum: 1
+ *                     description: Estimated cooking time in minutes
+ *                   ingredients:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *                     description: List of ingredients
+ *                   instructions:
+ *                     type: array
+ *                     items:
+ *                       type: string
+ *                     description: Cooking instructions
+ *                   isPublic:
+ *                     type: boolean
+ *                     description: Whether recipe should be publicly visible
+ *                   imagesData:
+ *                     type: array
+ *                     items:
+ *                       type: object
+ *                       properties:
+ *                         contentType:
+ *                           type: string
+ *                           example: image/jpeg
+ *                         data:
+ *                           type: string
+ *                           description: Base64 encoded image data
+ *                           example: data:image/jpeg;base64,/9j/4AAQSkZJRg...
+ *                     description: Recipe images
+ *               - type: object
+ *                 title: Add Comment
+ *                 description: Add a comment to the recipe
+ *                 required: [action, username, text]
+ *                 properties:
+ *                   action:
+ *                     type: string
+ *                     enum: [comment]
+ *                     description: Action type for adding comment
+ *                   username:
+ *                     type: string
+ *                     description: Username of commenter
+ *                   text:
+ *                     type: string
+ *                     description: Comment text
+ *                     minLength: 1
+ *     responses:
+ *       200:
+ *         description: Recipe updated or comment added successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Recipe'
+ *       400:
+ *         description: Missing required parameters or invalid data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               missing_id:
+ *                 value:
+ *                   error: Missing id param
+ *               missing_comment_data:
+ *                 value:
+ *                   error: Missing comment data
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Not authorized to update this recipe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Recipe not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export async function PUT(req: Request) {
   try {
@@ -426,11 +712,11 @@ export async function DELETE(req: Request) {
 }
 
 /**
- * PATCH – Like/unlike or favourite/unfavourite recipe
+ * PATCH – Like/unlike, favourite/unfavourite or make private/public a recipe
  * Params:
  *  - id: recipe ID
  *  - username: user performing the action
- *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite']
+ *  - action: one of ['like', 'unlike', 'favourite', 'unfavourite', 'private', 'public']
  *
  * Implementation uses atomic update operators to avoid VersionError when spam-clicking.
  */
@@ -502,6 +788,28 @@ export async function PATCH(req: Request) {
 
       case 'unfavourite': {
         await User.updateOne({ _id: user._id }, { $pull: { favorites: id } });
+        break;
+      }
+
+      case 'private': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this private' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: false } });
+        break;
+      }
+
+      case 'public': {
+        if (recipe.authorUsername !== username) {
+          return NextResponse.json(
+            { error: 'You are not authorized to make this public' },
+            { status: 403 },
+          );
+        }
+        await Recipe.updateOne({ _id: id }, { $set: { isPublic: true } });
         break;
       }
 

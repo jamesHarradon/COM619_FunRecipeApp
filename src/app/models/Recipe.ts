@@ -32,6 +32,7 @@ export interface RecipeDocument extends Document {
   createdAt: Date;
   updatedAt: Date;
   profileImage?: { contentType: string; data: string };
+  isPublic?: boolean;
 }
 
 const IngredientSchema = new Schema<Ingredient>(
@@ -73,6 +74,7 @@ const RecipeSchema = new Schema<RecipeDocument>(
     comments: { type: [CommentSchema], default: [] },
     authorUsername: { type: String },
     likes: { type: Number, default: 0 },
+    isPublic: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

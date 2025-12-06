@@ -154,6 +154,7 @@ this dish balances umami depth with a light, earthy finish.`,
 - Drizzle remaining dressing over the fish, garnish with sliced spring onion, sesame seeds, and optional herbs or lemon wedge.`,
       ],
       authorUsername: 'James Harradon',
+      isPublic: false,
       comments: [
         {
           userId: 'Kenton Wheeler',
@@ -216,6 +217,7 @@ with a hint of Dijon mustard and a splash of white wine for depth. Served over e
 - Serve immediately for a comforting, hearty meal.`,
       ],
       authorUsername: 'Kenton Wheeler',
+      isPublic: true,
       comments: [
         {
           userId: 'Kenton Wheeler',
@@ -271,6 +273,7 @@ each bite is a balance of textures and flavors. Perfect for a wholesome lunch or
 - Drizzle generously with tahini-lemon dressing and sprinkle with sesame seeds or microgreens if desired.`,
       ],
       authorUsername: 'Daniel Olabanji',
+      isPublic: true,
       comments: [
         {
           userId: 'Kenton Wheeler',
@@ -310,6 +313,7 @@ from the crunchy cabbage to creamy avocado. The dressing is very easy to make an
         steps: r.steps,
         comments: r.comments,
         authorUsername: r.authorUsername,
+        isPublic: r.isPublic,
       };
 
       const created = await Recipe.create(recipeObj);

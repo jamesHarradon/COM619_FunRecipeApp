@@ -44,8 +44,23 @@ export default function EditRecipePage() {
       setLoading(true);
 
       try {
-        const res = await fetch(`${baseUrl}/api/recipe?id=${id}`);
-        if (!res.ok) throw new Error('Failed to fetch recipe');
+        const loggedInUsername = (session?.user as any)?.username;
+        const res = await fetch(
+          `${baseUrl}/api/recipe?id=${id}${
+            loggedInUsername ? `&username=${loggedInUsername}` : ''
+          }`,
+        );
+
+        // if (!res.ok) throw new Error('Failed to fetch recipe');
+        if (!res.ok) {
+          if (res.status === 403) {
+            setUnauthorized(true);
+            setRecipe(null);
+            return;
+          }
+          throw new Error(`Recipe not found`);
+        }
+
         const data = await res.json();
         const recipeData = Array.isArray(data) ? data[0] : data;
 
@@ -53,7 +68,6 @@ export default function EditRecipePage() {
         recipeData.ingredients = recipeData.ingredients || [];
 
         // Check if current user owns this recipe
-        const loggedInUsername = (session?.user as any)?.username;
         if (
           recipeData.authorUsername &&
           recipeData.authorUsername !== loggedInUsername
@@ -142,6 +156,13 @@ export default function EditRecipePage() {
     setRecipe({ ...recipe, steps: items });
   };
 
+  const handleVisibility = (visibility: 'public' | 'private') => {
+    setRecipe({
+      ...recipe,
+      isPublic: visibility === 'public', // sets to true if 'public', false if 'private'
+    });
+  };
+
   const handleSave = async () => {
     if (!session) return;
     setSaving(true);
@@ -158,6 +179,7 @@ export default function EditRecipePage() {
 
     const payload = {
       ...recipe,
+      isPublic: recipe.isPublic,
       imagesData: imagePayload,
       authorUsername: (session.user as any)?.username,
     };
@@ -783,11 +805,37 @@ export default function EditRecipePage() {
             </DragDropContext>
           </div>
         </section>
+        <div
+          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 22 }}
+        ></div>
 
         {/* Save */}
         <div
-          style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 22 }}
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginTop: 22,
+            gap: 15,
+          }}
         >
+          <button
+            className={`flex items-center justify-center min-w-[120px] p-2 sm:px-3 sm:py-2 rounded-md transition active:scale-[0.98]
+               bg-[var(--default-field-color)] text-[var(--default-font-color)] 
+               shadow-md hover:shadow-xl active:shadow-md hover:bg-gray-10 cursor-pointer`}
+            onClick={() =>
+              !recipe.isPublic
+                ? handleVisibility('public')
+                : handleVisibility('private')
+            }
+          >
+            {recipe.isPublic ? (
+              <>Public</>
+            ) : (
+              <>
+                Private <Lock className="w-4 h-4 ml-1" />
+              </>
+            )}
+          </button>
           <button
             onClick={handleSave}
             disabled={saving}
@@ -809,3 +857,22 @@ export default function EditRecipePage() {
     </div>
   );
 }
+
+type Props = React.SVGProps<SVGSVGElement>;
+const Lock = (props: Props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </svg>
+);
