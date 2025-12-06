@@ -16,9 +16,17 @@
 <!-- TABLE OF CONTENTS -->
 ## Table of Contents
 * [Overview](README.md#overview)
+  * [Contributors](README.md#contributors)
+  * [Built Using](README.md#built-using)
 * [Getting Started](README.md#getting-started)
-* [Built Using](README.md#built-using)
 * [Populating The Database](README.md#populating-the-database)
+* [Deployed with Render](README.md#deployed-with-render)
+* [Populating the database](README.md#populating-the-database)
+* [Testing](READNE.md#testing)
+  * [Running Jest Unit Tests](READNE.md#running-jest-unit-tests)
+  * [Running Cypress E2E](READNE.md#running-cypress-e2e)
+  * [Running Storybook](READNE.md#running-storybook)
+* [Licence](READNE.md#licence)
 
 ## Overview
 FunRecipes is a dynamic, crowd-sourced platform designed to provide culinary authors to share their recipes and connect cooks with a vast, curated library of accessible recipes.
