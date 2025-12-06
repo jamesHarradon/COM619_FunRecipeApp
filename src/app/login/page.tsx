@@ -7,14 +7,14 @@ import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [error, setError] = useState<string>('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const result = await signIn<'credentials'>('credentials', {
+    const result = await signIn('credentials', {
       redirect: false,
       username,
       password,
@@ -23,9 +23,11 @@ export default function LoginPage() {
     if (result?.error) {
       setError('Invalid username or password');
       toast.error('Login failed');
-    } else {
-      window.location.href = '/my-recipes';
+      return;
     }
+
+    const redirectUrl = result?.url || '/my-recipes';
+    router.push(redirectUrl);
   }
 
   return (
@@ -37,41 +39,37 @@ export default function LoginPage() {
           </h1>
 
           <form className="w-full space-y-4" onSubmit={handleSubmit}>
-            <div>
-              <input
-                type="text"
-                id="username"
-                required
-                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </div>
+            <input
+              type="text"
+              id="username"
+              required
+              className="block w-full px-4 py-3 border rounded-lg bg-[var(--colour1)] border-[var(--foreground)]"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
 
-            <div>
-              <input
-                type="password"
-                id="password"
-                required
-                className="block w-full px-4 py-3 border rounded-lg placeholder:text-[var(--foreground)] text-sm bg-[var(--colour1)] border-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+            <input
+              type="password"
+              id="password"
+              required
+              className="block w-full px-4 py-3 border rounded-lg bg-[var(--colour1)] border-[var(--foreground)]"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
             <button
               type="submit"
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition"
+              className="w-full py-3 rounded-lg bg-green-500 text-white"
             >
               Login
             </button>
           </form>
 
-          <p className="mt-4 text-sm text-[var(--foreground)]">
+          <p className="mt-4 text-sm">
             Do not have an account?{' '}
             <a href="/register" className="text-[var(--hyperLink)] font-medium">
               Create
@@ -80,14 +78,13 @@ export default function LoginPage() {
 
           <a
             href="#"
-            className="flex items-center text-sm text-[var(--foreground)] hover:text-gray-900 transition mt-4"
+            className="mt-4 text-sm"
             onClick={(e) => {
               e.preventDefault();
               router.push('/');
             }}
           >
-            Continue as Guest
-            <span className="ml-1 text-lg leading-none">&rarr;</span>
+            Continue as Guest →
           </a>
         </div>
       </div>
