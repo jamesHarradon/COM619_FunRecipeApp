@@ -43,7 +43,7 @@ const DashboardPage: React.FC = () => {
             <div>
               <button
                 id="find-out-more"
-                onClick={() => router.push('/login')}
+                onClick={() => router.push('/search')}
                 className="inline-flex items-center gap-3 rounded bg-green-600 px-5 py-3 text-white font-medium shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 transition"
               >
                 Find out more

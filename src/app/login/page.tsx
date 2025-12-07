@@ -43,7 +43,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push(result?.url ?? '/my-recipes');
+    router.push('/');
   }
 
   return (

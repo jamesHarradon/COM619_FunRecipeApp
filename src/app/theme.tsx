@@ -67,21 +67,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   // Initialize theme from session or localStorage
   useEffect(() => {
     if (!mounted) return;
-    if (status === 'loading') return;
+
     let initialTheme: Theme = 'default';
-    // Priority 1: Session theme (if logged in)
-    if (session?.user?.theme) {
-      initialTheme = session.user.theme as Theme;
-    } else {
-      // Priority 2: localStorage
-      const stored = localStorage.getItem('theme') as Theme;
-      if (
-        stored &&
-        (stored === 'light' || stored === 'dark' || stored === 'default')
-      ) {
-        initialTheme = stored;
-      }
+
+    // Priority 1: localStorage (check first for immediate application)
+    const stored = localStorage.getItem('theme') as Theme;
+    if (
+      stored &&
+      (stored === 'light' || stored === 'dark' || stored === 'default')
+    ) {
+      initialTheme = stored;
     }
+
+    // Priority 2: Session theme (if logged in and available, override localStorage)
+    if (status !== 'loading' && session?.user?.theme) {
+      initialTheme = session.user.theme as Theme;
+    }
+
     setThemeState(initialTheme);
     applyThemeToDOM(initialTheme);
   }, [session?.user?.theme, status, mounted, applyThemeToDOM]);

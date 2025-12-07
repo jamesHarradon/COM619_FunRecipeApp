@@ -17,6 +17,7 @@
 
 'use client';
 
+import { signIn } from 'next-auth/react';
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -51,7 +52,20 @@ export default function RegisterPage() {
       }
 
       toast.success('Account created');
-      router.push('/login');
+
+      const result = await signIn('credentials', {
+        redirect: false,
+        username,
+        password,
+      });
+
+      if (result?.error) {
+        setError('Invalid username or password');
+        toast.error('Login failed');
+        return;
+      }
+
+      router.push('/');
     } catch {
       toast.error('Something went wrong');
     }

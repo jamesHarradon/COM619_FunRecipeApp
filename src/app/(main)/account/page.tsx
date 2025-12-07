@@ -274,13 +274,12 @@ export default function ProfilePage() {
               <label className="block text-sm mb-2">Profile Image</label>
               <div className="flex items-center gap-4">
                 <Image
-                  src={avatarPreview ?? '/default-avatar.png'}
-                  alt={'avatar'}
-                  width={50}
-                  height={50}
+                  src={avatarPreview || '/images/default-avatar.png'}
+                  alt="User avatar"
+                  width={64}
+                  height={64}
                   className="h-16 w-16 rounded-full object-cover border"
                 />
-
                 <label className="relative inline-block cursor-pointer">
                   <input
                     type="file"
