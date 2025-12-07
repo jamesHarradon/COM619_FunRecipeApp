@@ -9,7 +9,7 @@ interface ActionBarProps {
 export const ActionBar = React.memo<ActionBarProps>(
   ({ searchTerm, onSearchChange, onAddRecipe }) => {
     return (
-      <div className="bg-[var(--alternative-foreground)] p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 border-b border-gray-300 rounded-t-lg">
+      <div className="bg-[var(--login-bg)] p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 border-b border-gray-300 rounded-t-lg">
         <div className="flex items-center w-full md:max-w-xs bg-[var(--default-field-color)] rounded-md shadow-sm order-2 md:order-1">
           <input
             type="text"

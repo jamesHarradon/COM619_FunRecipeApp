@@ -72,7 +72,10 @@ function parseImageField(profileImage: any) {
  */
 export async function GET(req: Request) {
   await connectToDatabase();
-  const url = new URL(req.url);
+  const url = new URL(
+    req.url,
+    process.env.NEXTAUTH_URL || 'http://localhost:3000',
+  );
   const username = url.searchParams.get('username');
 
   if (username) {
@@ -323,7 +326,10 @@ export async function PUT(req: Request) {
     if (!session?.user?.username)
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const url = new URL(req.url);
+    const url = new URL(
+      req.url,
+      process.env.NEXTAUTH_URL || 'http://localhost:3000',
+    );
     const username = url.searchParams.get('username');
     if (!username)
       return NextResponse.json(
@@ -406,7 +412,10 @@ export async function DELETE(req: Request) {
     if (!session?.user?.username)
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const url = new URL(req.url);
+    const url = new URL(
+      req.url,
+      process.env.NEXTAUTH_URL || 'http://localhost:3000',
+    );
     const username = url.searchParams.get('username');
 
     if (!username)
