@@ -151,22 +151,13 @@ To run, Ensure the website is running using `npm run dev`. Once it is running, o
 
 ## Licence
 
-This project is released under the terms of the **GNU General Public License v3.0** (GPLv3).
+This project is licensed under the **Apache License 2.0**.
 
-The GPLv3 is a copyleft license, meaning that any software derived from this work must also be released under the GPLv3. It guarantees end users the four essential freedoms:
+The Apache 2.0 license is a permissive open-source license that allows you to freely use, modify, and distribute the software, while also providing an express grant of patent rights from contributors.
 
-1.  The freedom to **run** the program as you wish, for any purpose.
-2.  The freedom to **study** how the program works, and change it so it does your computing as you wish (access to the source code is a precondition for this).
-3.  The freedom to **redistribute** copies so you can help your neighbors.
-4.  The freedom to **distribute** copies of your modified versions to others.
+You can read the full license at the official link below:
 
----
-
-**Full Text:**
-
-You can find the full text of the license in this repository by visiting the official link below:
-
-**[Read the GNU GPL v3.0 License Here](https://www.gnu.org/licenses/gpl-3.0.html)**
+**[Read the Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)**
 
 <!-- MARKDOWN LINKS & IMAGES -->
 
@@ -190,5 +181,5 @@ You can find the full text of the license in this repository by visiting the off
 [contributors-url]: https://github.com/jamesHarradon/COM619_FunRecipeApp/graphs/contributors
 [issues-shield]: https://img.shields.io/github/issues/jamesHarradon/COM619_FunRecipeApp.svg?style=for-the-badge
 [issues-url]: https://github.com/jamesHarradon/COM619_FunRecipeApp/issues
-[license-shield]: https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge
-[license-url]: https://www.gnu.org/licenses/gpl-3.0.en.html
+[license-shield]: https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge
+[license-url]: https://www.apache.org/licenses/LICENSE-2.0
