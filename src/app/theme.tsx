@@ -16,7 +16,13 @@
  */
 
 'use client';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from 'react';
 import { useSession } from 'next-auth/react';
 
 type Theme = 'default' | 'light' | 'dark';
@@ -45,13 +51,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     setMounted(true);
   }, []);
 
+  // Apply theme to DOM
+  const applyThemeToDOM = useCallback(
+    (themeToApply: Theme) => {
+      if (!mounted) return;
+      document.documentElement.classList.remove('light', 'dark');
+      if (themeToApply === 'light' || themeToApply === 'dark') {
+        document.documentElement.classList.add(themeToApply);
+      }
+      localStorage.setItem('theme', themeToApply);
+    },
+    [mounted],
+  );
+
   // Initialize theme from session or localStorage
   useEffect(() => {
     if (!mounted) return;
     if (status === 'loading') return;
-
     let initialTheme: Theme = 'default';
-
     // Priority 1: Session theme (if logged in)
     if (session?.user?.theme) {
       initialTheme = session.user.theme as Theme;
@@ -65,29 +82,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
         initialTheme = stored;
       }
     }
-
     setThemeState(initialTheme);
     applyThemeToDOM(initialTheme);
-  }, [session?.user?.theme, status, mounted]);
-
-  // Apply theme to DOM
-  const applyThemeToDOM = (themeToApply: Theme) => {
-    if (!mounted) return;
-
-    document.documentElement.classList.remove('light', 'dark');
-
-    if (themeToApply === 'light' || themeToApply === 'dark') {
-      document.documentElement.classList.add(themeToApply);
-    }
-
-    localStorage.setItem('theme', themeToApply);
-  };
+  }, [session?.user?.theme, status, mounted, applyThemeToDOM]);
 
   // Apply theme whenever it changes
   useEffect(() => {
     if (!mounted) return;
     applyThemeToDOM(theme);
-  }, [theme, mounted]);
+  }, [theme, mounted, applyThemeToDOM]);
 
   // Set theme (for UI interactions)
   const setTheme = (newTheme: Theme) => {

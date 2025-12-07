@@ -99,7 +99,6 @@ type Story = StoryObj<typeof meta>;
 
 // Story: Dropdown Open
 export const DropdownOpen: Story = {
-  name: 'Dropdown Open',
   parameters: {
     session: mockSessionLoggedIn,
     docs: {
@@ -122,7 +121,6 @@ export const DropdownOpen: Story = {
 
 // Story: Long Username
 export const LongUsername: Story = {
-  name: 'Long Username',
   parameters: {
     session: mockSessionWithLongName,
     docs: {
@@ -144,7 +142,6 @@ export const LongUsername: Story = {
 
 // Story: Dark Theme
 export const DarkTheme: Story = {
-  name: 'Dark Theme',
   decorators: [
     (Story: any) => (
       <div
@@ -189,7 +186,6 @@ export const DarkTheme: Story = {
 
 // Story: Mobile View
 export const Mobile: Story = {
-  name: 'Mobile View',
   decorators: [
     (Story: any) => (
       <div
@@ -233,7 +229,6 @@ export const Mobile: Story = {
 
 // Story: Custom Styling Demo
 export const CustomStyling: Story = {
-  name: 'Custom Styling',
   decorators: [
     (Story: any) => (
       <div

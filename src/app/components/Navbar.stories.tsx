@@ -73,7 +73,6 @@ type Story = StoryObj<typeof meta>;
 
 // Story: Logged Out User
 export const LoggedOut: Story = {
-  name: 'Logged Out State',
   parameters: {
     session: null,
     docs: {
@@ -86,7 +85,6 @@ export const LoggedOut: Story = {
 
 // Story: Logged In User
 export const LoggedIn: Story = {
-  name: 'Logged In State',
   parameters: {
     session: mockSessionLoggedIn,
     docs: {
@@ -100,7 +98,6 @@ export const LoggedIn: Story = {
 
 // Story: Dark Theme
 export const DarkTheme: Story = {
-  name: 'Dark Theme',
   decorators: [
     (Story: any) => (
       <div
@@ -127,9 +124,7 @@ export const DarkTheme: Story = {
   },
 };
 
-// Story: Mobile Responsive (Narrow Viewport)
-export const Mobile: Story = {
-  name: 'Mobile View',
+export const MobileView: Story = {
   decorators: [
     (Story: any) => (
       <div style={{ maxWidth: '375px', margin: '0 auto' }}>

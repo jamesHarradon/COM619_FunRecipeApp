@@ -117,7 +117,7 @@ export default function FindRecipes() {
 
   useEffect(() => {
     fetchRecipes();
-  }, [search, difficulty, cost, time, sortBy, order]);
+  }, [fetchRecipes]);
 
   async function handleLike(id: string) {
     if (!id) return;
