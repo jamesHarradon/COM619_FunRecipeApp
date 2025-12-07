@@ -150,7 +150,7 @@ describe('Account Page', () => {
       cy.get('img[alt="avatar"]')
         .should('be.visible')
         .should('have.attr', 'src')
-        .should('include', '/default-avatar.png');
+        .should('include', '/images/default-avatar.png');
     });
 
     it('should display existing profile image when available', () => {

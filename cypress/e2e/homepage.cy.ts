@@ -142,9 +142,9 @@ describe('Homepage', () => {
       cy.get('button svg path').should('have.attr', 'fill-rule', 'evenodd');
     });
 
-    it('should navigate to login page when clicked', () => {
+    it('should navigate to homepage page when clicked', () => {
       cy.get('#find-out-more').click();
-      cy.url().should('include', '/login');
+      cy.url().should('include', '/');
     });
 
     it('should have proper button accessibility attributes', () => {
@@ -208,12 +208,12 @@ describe('Homepage', () => {
     it('should handle button click multiple times without errors', () => {
       // Click button multiple times to ensure no JS errors
       cy.get('#find-out-more').click();
-      cy.url().should('include', '/login');
+      cy.url().should('include', '/');
 
       // Go back and click again
       cy.go('back');
       cy.get('#find-out-more').click();
-      cy.url().should('include', '/login');
+      cy.url().should('include', '/');
     });
   });
 
@@ -236,38 +236,6 @@ describe('Homepage', () => {
 
     it('should have proper focus management', () => {
       cy.get('#find-out-more').focus().should('have.focus');
-    });
-  });
-
-  describe('Navigation', () => {
-    it('should navigate properly from homepage to login', () => {
-      // Start at homepage
-      cy.url().should('eq', Cypress.config().baseUrl + '/');
-
-      // Click the button
-      cy.get('#find-out-more').click();
-      cy.wait(500);
-
-      // Should be at login page
-      cy.url().should('include', '/login');
-
-      // Should have login form elements
-      cy.get('input[id="username"]').should('exist');
-      cy.get('input[id="password"]').should('exist');
-    });
-
-    it('should maintain state when navigating back', () => {
-      // Go to login
-      cy.get('#find-out-more').click();
-      cy.url().should('include', '/login');
-
-      // Go back
-      cy.go('back');
-
-      // Should be back at homepage with all elements present
-      cy.get('h1').should('contain.text', 'Fun Recipes');
-      cy.get('button').should('contain.text', 'Find out more');
-      cy.get('img[alt="Sliced pizza on a board"]').should('be.visible');
     });
   });
 

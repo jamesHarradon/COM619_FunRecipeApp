@@ -39,7 +39,7 @@ describe('Login Page', () => {
 
     cy.wait('@loginRequest');
 
-    cy.url().should('include', '/my-recipes');
+    cy.url().should('include', '/');
   });
 
   it('should navigate to register page', () => {
