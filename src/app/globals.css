@@ -1,3 +1,20 @@
+/*
+ * Copyright (C) 2024 FunRecipe
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 @import 'tailwindcss';
 
 /* --- Light Theme (Default) --- */
@@ -5,17 +22,12 @@
   --background: #ffffff;
   --foreground: #171717;
   --colour1: #ffffff;
-
   --hyperLink: #7c7ced;
-
   --nav-bg: #333232;
   --nav-text: #ffffff;
-
   --login-bg: #d9d9d9;
-
   --default-font-color: #000000;
   --default-field-color: #ffffff;
-
   --background-elevated: #d9d9d9;
 }
 
@@ -26,9 +38,22 @@
   --default-font-color: var(--default-font-color);
   --default-field-color: var(--default-field-color);
   --color-elevated-background: var(--background-elevated);
-
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* --- Light Theme (Explicit) --- */
+.light {
+  --background: #ffffff;
+  --foreground: #171717;
+  --colour1: #ffffff;
+  --hyperLink: #7c7ced;
+  --nav-bg: #333232;
+  --nav-text: #ffffff;
+  --login-bg: #d9d9d9;
+  --default-font-color: #000000;
+  --default-field-color: #ffffff;
+  --background-elevated: #d9d9d9;
 }
 
 /* --- Dark Theme --- */
@@ -36,37 +61,27 @@
   --background: #333232;
   --foreground: #ededed;
   --colour1: #575757;
-
   --hyperLink: #7c7ced;
-
   --nav-bg: #575757;
   --nav-text: #ededed;
-
   --login-bg: #333232;
-
   --default-font-color: #ffffff;
   --default-field-color: #8d8d8d;
-
   --background-elevated: #2b2a2a;
 }
 
-/* --- Auto Dark Theme (only when no .dark class is applied) --- */
+/* --- Auto Dark Theme (only when no .dark or .light class is applied) --- */
 @media (prefers-color-scheme: dark) {
-  :root:not(.dark) {
+  :root:not(.dark):not(.light) {
     --background: #333232;
     --foreground: #ededed;
     --colour1: #575757;
-
     --hyperLink: #7c7ced;
-
     --nav-bg: #575757;
     --nav-text: #ededed;
-
     --login-bg: #333232;
-
     --default-font-color: #ffffff;
     --default-field-color: #8d8d8d;
-
     --background-elevated: #2b2a2a;
   }
 }

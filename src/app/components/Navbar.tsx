@@ -1,16 +1,31 @@
-'use client';
+/*
+ * Copyright (C) 2024 FunRecipe
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 
+'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProfileDropdown from './ProfileDropdown';
 
 const Navbar: React.FC = () => {
   const router = useRouter();
-
   return (
     <nav
       style={{
-        background: 'var(--colour1)',
+        background: 'var(--nav-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -23,7 +38,7 @@ const Navbar: React.FC = () => {
       <div
         onClick={() => router.push('/')}
         style={{
-          color: 'var(--foreground)',
+          color: 'var(--nav-text)',
           fontFamily: 'jsMath-cmti10, serif',
           fontSize: '48px',
           fontStyle: 'normal',
@@ -34,7 +49,6 @@ const Navbar: React.FC = () => {
       >
         <em>FunRecipe</em>
       </div>
-
       {/* Center - Navigation Buttons */}
       <div
         style={{
@@ -58,11 +72,7 @@ const Navbar: React.FC = () => {
         <button onClick={() => router.push('/about-us')} style={navButtonStyle}>
           About Us
         </button>
-        <button onClick={() => router.push('/api-docs')} style={navButtonStyle}>
-          API Docs
-        </button>
       </div>
-
       {/* Right Side - Profile Placeholder */}
       <div>
         <ProfileDropdown />
@@ -74,7 +84,7 @@ const Navbar: React.FC = () => {
 const navButtonStyle: React.CSSProperties = {
   background: 'none',
   border: 'none',
-  color: 'var(--foreground)',
+  color: 'var(--nav-text)',
   textAlign: 'center',
   fontFamily: 'Acme, sans-serif',
   fontSize: '32px',

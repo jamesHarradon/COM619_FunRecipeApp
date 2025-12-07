@@ -77,18 +77,17 @@ const ProfileDropdown: React.FC = () => {
                     backgroundColor: '#eee', // Fallback background
                   }}
                 >
-                  <img
-                    src={
-                      (userData as any)?.imageUrl ||
-                      '/images/default-avatar.png'
-                    } // Smaller avatar inside dropdown
-                    alt="User Avatar"
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                      objectFit: 'cover',
-                    }}
-                  />
+                  <div style={{ position: 'relative', width: 40, height: 40 }}>
+                    <Image
+                      src={
+                        (userData as any)?.imageUrl ||
+                        '/images/default-avatar.png'
+                      }
+                      alt="User Avatar"
+                      fill
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
                 </div>
                 <span
                   style={{
@@ -123,6 +122,14 @@ const ProfileDropdown: React.FC = () => {
                 onClick={() => handleMenuItemClick('/favourites')}
               >
                 Favourites
+              </button>
+              <button
+                style={dropdownItemStyle}
+                onMouseEnter={(e) => onHover(e, 'var(--background-elevated)')}
+                onMouseLeave={(e) => onHover(e, 'var(--background)')}
+                onClick={() => handleMenuItemClick('/api-docs')}
+              >
+                API Docs
               </button>
               {/* Logout button with red text */}
               <div
