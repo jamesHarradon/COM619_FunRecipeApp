@@ -102,6 +102,7 @@ describe('Recipe API with authentication', () => {
           timeEstimate: 10,
           authorUsername: 'tester',
           createdAt: new Date('2025-01-01'),
+          isPublic: true,
         },
         {
           title: 'Burger',
@@ -112,6 +113,7 @@ describe('Recipe API with authentication', () => {
           timeEstimate: 30,
           authorUsername: 'tester',
           createdAt: new Date('2025-01-02'),
+          isPublic: true,
         },
         {
           title: 'Steak',
@@ -122,6 +124,7 @@ describe('Recipe API with authentication', () => {
           timeEstimate: 60,
           authorUsername: 'chef',
           createdAt: new Date('2025-01-03'),
+          isPublic: true,
         },
       ]);
     });
@@ -225,6 +228,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: sessionUser.username,
+        isPublic: true,
       });
 
       const req = {
@@ -245,6 +249,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: sessionUser.username,
+        isPublic: true,
       });
 
       const req = {
@@ -262,6 +267,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: 'otherUser',
+        isPublic: true,
       });
 
       const req = {
@@ -284,6 +290,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: sessionUser.username,
+        isPublic: true,
       });
 
       const req = {
@@ -302,6 +309,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: sessionUser.username,
+        isPublic: true,
       });
 
       const req = {
@@ -317,6 +325,7 @@ describe('Recipe API with authentication', () => {
         ingredients: [],
         steps: [],
         authorUsername: 'otherUser',
+        isPublic: true,
       });
 
       const req = {
@@ -336,6 +345,7 @@ describe('Recipe API with authentication', () => {
         title: 'Cake',
         ingredients: [],
         steps: [],
+        isPublic: true,
       });
 
       // LIKE
@@ -360,6 +370,7 @@ describe('Recipe API with authentication', () => {
         title: 'Cake',
         ingredients: [],
         steps: [],
+        isPublic: true,
       });
 
       const req = {

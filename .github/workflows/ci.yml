@@ -47,6 +47,9 @@ jobs:
       - name: Type Check
         run: npm run type-check
 
+      - name: Jest Unit Tests
+        run: npm run test
+
       - name: Build application
         run: npm run build
 
