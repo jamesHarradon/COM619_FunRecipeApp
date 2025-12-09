@@ -1,3 +1,22 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
@@ -100,7 +119,7 @@ export default function FindRecipes() {
 
   useEffect(() => {
     fetchRecipes();
-  }, [search, difficulty, cost, time, sortBy, order]);
+  }, [fetchRecipes]);
 
   async function handleLike(id: string) {
     if (!id) return;
@@ -210,12 +229,12 @@ export default function FindRecipes() {
                 placeholder="Search..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 min-w-[180px] border border-[var(--foreground)] rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-300"
+                className="flex-1 min-w-[180px] border border-[var(--foreground)] bg-[var(--background)] rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-300"
               />
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] bg-[var(--background)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Difficulty</option>
                 <option value="Easy">Easy</option>
@@ -225,7 +244,7 @@ export default function FindRecipes() {
               <select
                 value={cost}
                 onChange={(e) => setCost(e.target.value)}
-                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] bg-[var(--background)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Cost</option>
                 <option value="5-10">£5–10</option>
@@ -236,7 +255,7 @@ export default function FindRecipes() {
               <select
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="border border-[var(--foreground)] rounded-lg px-3 py-2 min-w-[140px]"
+                className="border border-[var(--foreground)] bg-[var(--background)] rounded-lg px-3 py-2 min-w-[140px]"
               >
                 <option value="">Time</option>
                 <option value="5-10">5–10 minutes</option>
@@ -251,7 +270,7 @@ export default function FindRecipes() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="border border-[var(--foreground)] rounded-lg px-3 py-2"
+                className="border border-[var(--foreground)] bg-[var(--background)] rounded-lg px-3 py-2"
               >
                 <option value="">Sort</option>
                 <option value="createdAt">Newest</option>
@@ -262,7 +281,7 @@ export default function FindRecipes() {
               </select>
               <button
                 onClick={() => setOrder((o) => (o === 'desc' ? 'asc' : 'desc'))}
-                className="border border-[var(--foreground)] rounded px-3 py-2 text-sm"
+                className="border border-[var(--foreground)] bg-[var(--background)] rounded px-3 py-2 text-sm"
               >
                 {order === 'desc' ? '↓' : '↑'}
               </button>
@@ -300,7 +319,7 @@ export default function FindRecipes() {
                   key={key}
                   className="bg-[var(--colour1)] rounded-lg shadow-md overflow-hidden flex flex-col sm:flex-row relative"
                 >
-                  <div className="sm:w-1/3 w-full h-48 sm:h-auto relative flex-shrink-0">
+                  <div className="sm:w-1/3 w-full h-48 sm:h-80 relative flex-shrink-0">
                     <Image
                       src={imageSrc}
                       alt={r.title}

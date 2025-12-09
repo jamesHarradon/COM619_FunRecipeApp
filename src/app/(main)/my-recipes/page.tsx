@@ -1,7 +1,27 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
 'use client';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { ActionBar } from './actionBar';
+import Image from 'next/image';
 
 export default function MyRecipePage() {
   const { data: session, status } = useSession();
@@ -91,7 +111,7 @@ export default function MyRecipePage() {
     }
   }
 
-  async function fetchUserRecipes() {
+  const fetchUserRecipes = useCallback(async () => {
     setIsLoading(true);
     try {
       const recipeUrl = new URL(`/api/recipe`, window.location.origin);
@@ -115,11 +135,11 @@ export default function MyRecipePage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [session?.user?.username]);
 
   useEffect(() => {
     fetchUserRecipes();
-  }, [searchTerm, session]);
+  }, [fetchUserRecipes]);
 
   const filteredRecipes = useMemo(() => {
     const normalizedSearchTerm = searchTerm.trim().toLowerCase();
@@ -169,14 +189,14 @@ export default function MyRecipePage() {
       <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-elevated)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
         {/* Recipe Info */}
         <div className="flex items-center gap-4 flex-grow w-full sm:w-auto mb-3 sm:mb-0">
-          <img
-            src={recipeImage}
+          <Image
+            src={recipeImage || '/next.svg'}
             alt={recipe.title}
+            width={100}
+            height={100}
             className="w-[100px] h-[100px] object-cover rounded-md flex-shrink-0"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/next.svg';
-            }}
           />
+
           <span className="text-lg font-semibold text-[var(--default-font-color)] flex-grow">
             {recipe.title}
           </span>

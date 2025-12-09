@@ -13,4 +13,3 @@ services:
         sync: false
       - key: NEXTAUTH_SECRET
         sync: false
-      

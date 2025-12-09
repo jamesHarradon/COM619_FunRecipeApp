@@ -1,3 +1,22 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
 /**
  * scripts/populate.ts
  *
@@ -61,6 +80,20 @@ async function populate() {
       theme: 'dark',
       preferredUnits: 'default',
       imageFile: 'Daniel.jpg',
+    },
+    {
+      username: 'Sofia Martinez',
+      password: 'password123',
+      theme: 'dark',
+      preferredUnits: 'metric',
+      imageFile: 'Sofia.jpg',
+    },
+    {
+      username: 'Liam O’Connor',
+      password: 'password123',
+      theme: 'light',
+      preferredUnits: 'default',
+      imageFile: 'Liam.jpg',
     },
   ];
 
@@ -290,6 +323,190 @@ from the crunchy cabbage to creamy avocado. The dressing is very easy to make an
       ],
     },
   ];
+
+  recipePayload.push(
+    {
+      title: 'Creamy Garlic Parmesan Chicken',
+      description: `A rich and comforting dish featuring pan-seared chicken breasts enveloped in a velvety garlic parmesan cream sauce. Perfect with mashed potatoes or buttered pasta.`,
+      imageFile: 'GarlicParmesanChicken.jpg',
+      timeEstimate: 30,
+      difficulty: 'Easy',
+      estimatedIngredientCost: 14.5,
+      ingredients: [
+        { unit: 'quantity', amount: 2, name: 'chicken breasts' },
+        { unit: 'tbsp', amount: 2, name: 'butter' },
+        { unit: 'cloves', amount: 3, name: 'garlic, minced' },
+        { unit: 'ml', amount: 200, name: 'double cream' },
+        { unit: 'grams', amount: 50, name: 'parmesan, grated' },
+        { unit: 'pinch', amount: 1, name: 'salt and pepper' },
+      ],
+      steps: [
+        'Season and sear chicken in butter for 6–7 minutes per side.',
+        'Add garlic, cook 1 minute.',
+        'Pour in cream, stir in parmesan, simmer until thick.',
+        'Return chicken to sauce and coat well.',
+      ],
+      authorUsername: 'Sofia Martinez',
+      isPublic: true,
+      comments: [],
+    },
+    {
+      title: 'Mediterranean Couscous Salad',
+      description: `A refreshing cold salad with fluffy couscous, cherry tomatoes, feta cheese, olives, and a lemon-herb dressing.`,
+      imageFile: 'CouscousSalad.jpg',
+      timeEstimate: 15,
+      difficulty: 'Easy',
+      estimatedIngredientCost: 9.0,
+      ingredients: [
+        { unit: 'grams', amount: 150, name: 'couscous' },
+        { unit: 'grams', amount: 100, name: 'cherry tomatoes, halved' },
+        { unit: 'grams', amount: 60, name: 'feta cheese, crumbled' },
+        { unit: 'tbsp', amount: 1, name: 'olive oil' },
+        { unit: 'tbsp', amount: 1, name: 'lemon juice' },
+      ],
+      steps: [
+        'Cover couscous with boiling water and rest 5 minutes.',
+        'Fluff and mix with tomatoes, feta, olives, and herbs.',
+        'Toss with lemon juice and olive oil.',
+      ],
+      authorUsername: 'Liam O’Connor',
+      isPublic: true,
+      comments: [],
+    },
+    {
+      title: 'Spicy Korean Gochujang Noodles',
+      description: `Quick, fiery, and deeply savory Korean-style noodles coated in a silky gochujang–soy–sesame sauce.`,
+      imageFile: 'GochujangNoodles.jpg',
+      timeEstimate: 20,
+      difficulty: 'Moderate',
+      estimatedIngredientCost: 11.0,
+      ingredients: [
+        { unit: 'grams', amount: 180, name: 'wheat noodles' },
+        { unit: 'tbsp', amount: 1, name: 'gochujang' },
+        { unit: 'tbsp', amount: 1, name: 'soy sauce' },
+        { unit: 'tsp', amount: 1, name: 'sesame oil' },
+        { unit: 'quantity', amount: 1, name: 'spring onion, sliced' },
+      ],
+      steps: [
+        'Cook noodles according to instructions.',
+        'Whisk gochujang, soy, sesame oil, and a splash of hot water.',
+        'Toss noodles in sauce and garnish with onions and sesame seeds.',
+      ],
+      authorUsername: 'James Harradon',
+      isPublic: true,
+      comments: [],
+    },
+    {
+      title: 'Italian Tuscan White Bean Soup',
+      description: `A rustic, wholesome soup made with cannellini beans, rosemary, tomatoes, and garlic simmered in a rich vegetable broth.`,
+      imageFile: 'TuscanBeanSoup.jpg',
+      timeEstimate: 40,
+      difficulty: 'Easy',
+      estimatedIngredientCost: 7.0,
+      ingredients: [
+        { unit: 'grams', amount: 300, name: 'cannellini beans' },
+        { unit: 'quantity', amount: 2, name: 'garlic cloves' },
+        { unit: 'quantity', amount: 1, name: 'onion' },
+        { unit: 'grams', amount: 150, name: 'tomatoes, diced' },
+      ],
+      steps: [
+        'Sauté onions and garlic.',
+        'Add tomatoes and beans, then broth.',
+        'Simmer 25 minutes and season to taste.',
+      ],
+      authorUsername: 'Kenton Wheeler',
+      isPublic: true,
+      comments: [],
+    },
+
+    {
+      title: 'Pesto Chicken Panini',
+      description: `A warm, toasted café-style sandwich with grilled chicken, basil pesto, mozzarella, and roasted tomatoes.`,
+      imageFile: 'PestoPanini.jpg',
+      timeEstimate: 12,
+      difficulty: 'Easy',
+      estimatedIngredientCost: 8.5,
+      ingredients: [
+        { unit: 'quantity', amount: 1, name: 'ciabatta roll' },
+        { unit: 'tbsp', amount: 1, name: 'pesto' },
+        { unit: 'grams', amount: 80, name: 'grilled chicken' },
+        { unit: 'grams', amount: 50, name: 'mozzarella' },
+      ],
+      steps: ['Spread pesto, layer fillings, and press in a panini grill.'],
+      authorUsername: 'Daniel Olabanji',
+      isPublic: true,
+      comments: [],
+    },
+
+    {
+      title: 'Thai Green Curry',
+      description:
+        'A fragrant curry with coconut milk, chicken, Thai basil, and green curry paste.',
+      imageFile: 'ThaiGreenCurry.jpg',
+      timeEstimate: 35,
+      difficulty: 'Moderate',
+      estimatedIngredientCost: 13.0,
+      ingredients: [
+        { unit: 'quantity', amount: 2, name: 'chicken thighs' },
+        { unit: 'tbsp', amount: 2, name: 'green curry paste' },
+        { unit: 'ml', amount: 300, name: 'coconut milk' },
+        { unit: 'quantity', amount: 1, name: 'lime' },
+      ],
+      steps: [
+        'Sear chicken, add curry paste, stir in coconut milk.',
+        'Simmer 20 minutes and finish with lime.',
+      ],
+      authorUsername: 'Sofia Martinez',
+      isPublic: true,
+      comments: [],
+    },
+
+    {
+      title: 'Japanese Chicken Katsu',
+      description:
+        'Crispy panko-coated chicken cutlets served with homemade katsu sauce.',
+      imageFile: 'ChickenKatsu.jpg',
+      timeEstimate: 25,
+      difficulty: 'Easy',
+      estimatedIngredientCost: 10.0,
+      ingredients: [
+        { unit: 'quantity', amount: 2, name: 'chicken breasts' },
+        { unit: 'grams', amount: 80, name: 'panko breadcrumbs' },
+        { unit: 'quantity', amount: 1, name: 'egg' },
+        { unit: 'tbsp', amount: 1, name: 'flour' },
+      ],
+      steps: [
+        'Bread chicken and fry until golden.',
+        'Serve with rice and katsu sauce.',
+      ],
+      authorUsername: 'Liam O’Connor',
+      isPublic: true,
+      comments: [],
+    },
+
+    {
+      title: 'Moroccan Chicken Tagine',
+      description:
+        'Slow-cooked aromatic chicken with apricots, cumin, cinnamon, and preserved lemon.',
+      imageFile: 'ChickenTagine.jpg',
+      timeEstimate: 60,
+      difficulty: 'Moderate',
+      estimatedIngredientCost: 16.0,
+      ingredients: [
+        { unit: 'quantity', amount: 4, name: 'chicken thighs' },
+        { unit: 'grams', amount: 50, name: 'dried apricots' },
+        { unit: 'tsp', amount: 1, name: 'cumin' },
+        { unit: 'tsp', amount: 1, name: 'cinnamon' },
+      ],
+      steps: [
+        'Brown chicken, add spices and apricots.',
+        'Simmer covered for 45 minutes.',
+      ],
+      authorUsername: 'James Harradon',
+      isPublic: true,
+      comments: [],
+    },
+  );
 
   for (const r of recipePayload) {
     try {

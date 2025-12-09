@@ -1,16 +1,33 @@
-'use client';
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
 
+'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProfileDropdown from './ProfileDropdown';
 
 const Navbar: React.FC = () => {
   const router = useRouter();
-
   return (
     <nav
       style={{
-        background: 'var(--colour1)',
+        background: 'var(--nav-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -23,7 +40,7 @@ const Navbar: React.FC = () => {
       <div
         onClick={() => router.push('/')}
         style={{
-          color: 'var(--foreground)',
+          color: 'var(--nav-text)',
           fontFamily: 'jsMath-cmti10, serif',
           fontSize: '48px',
           fontStyle: 'normal',
@@ -34,7 +51,6 @@ const Navbar: React.FC = () => {
       >
         <em>FunRecipe</em>
       </div>
-
       {/* Center - Navigation Buttons */}
       <div
         style={{
@@ -58,11 +74,7 @@ const Navbar: React.FC = () => {
         <button onClick={() => router.push('/about-us')} style={navButtonStyle}>
           About Us
         </button>
-        <button onClick={() => router.push('/api-docs')} style={navButtonStyle}>
-          API Docs
-        </button>
       </div>
-
       {/* Right Side - Profile Placeholder */}
       <div>
         <ProfileDropdown />
@@ -74,7 +86,7 @@ const Navbar: React.FC = () => {
 const navButtonStyle: React.CSSProperties = {
   background: 'none',
   border: 'none',
-  color: 'var(--foreground)',
+  color: 'var(--nav-text)',
   textAlign: 'center',
   fontFamily: 'Acme, sans-serif',
   fontSize: '32px',

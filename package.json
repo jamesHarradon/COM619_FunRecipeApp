@@ -42,7 +42,7 @@
     "@storybook/addon-onboarding": "^10.1.2",
     "@storybook/addon-vitest": "^10.1.2",
     "@storybook/nextjs-vite": "^10.1.2",
-    "@storybook/react": "^10.1.2",
+    "@storybook/react": "^10.1.4",
     "@tailwindcss/postcss": "^4",
     "@types/cypress": "^0.1.6",
     "@types/jest": "^30.0.0",
