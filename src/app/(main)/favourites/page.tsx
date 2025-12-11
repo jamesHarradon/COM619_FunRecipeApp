@@ -261,7 +261,7 @@ export default function FavouritesPage() {
     const recipeIsFavourited = recipe.favouritedByUser;
 
     return (
-      <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background-elevated)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
+      <li className="flex items-center p-4 sm:p-5 last:border-b-0 flex-col sm:flex-row bg-[var(--background)] sm:justify-between rounded-lg shadow-md hover:shadow-lg mb-4">
         {/* Recipe Info */}
         <div className="flex items-center gap-4 flex-grow w-full sm:w-auto mb-3 sm:mb-0">
           <Image
