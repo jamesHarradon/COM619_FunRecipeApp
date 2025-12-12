@@ -33,7 +33,6 @@ interface Ingredient {
 
 export default function AddRecipePage() {
   const router = useRouter();
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
   const { data: session, status } = useSession();
 
   const [recipe, setRecipe] = useState<any>({
@@ -159,7 +158,7 @@ export default function AddRecipePage() {
     };
 
     try {
-      const res = await fetch(`${baseUrl}/api/recipe`, {
+      const res = await fetch(`/api/recipe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

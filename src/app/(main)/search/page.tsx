@@ -54,8 +54,6 @@ export default function FindRecipes() {
     Record<string, { like?: boolean; favourite?: boolean }>
   >({});
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || '';
-
   const fetchRecipes = useCallback(async () => {
     setLoading(true);
     try {
@@ -142,7 +140,7 @@ export default function FindRecipes() {
 
     try {
       const res = await fetch(
-        `${baseUrl}/api/recipe?id=${encodeURIComponent(id)}&username=${encodeURIComponent(username)}&action=${action}`,
+        `/api/recipe?id=${encodeURIComponent(id)}&username=${encodeURIComponent(username)}&action=${action}`,
         { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update like');
