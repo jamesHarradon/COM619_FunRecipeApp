@@ -110,8 +110,6 @@ export default function RecipePage() {
     favourite?: boolean;
   }>({});
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
   /* ============================================================
      FETCH RECIPE + APPLY UNIT CONVERSION
      ============================================================ */
@@ -123,7 +121,7 @@ export default function RecipePage() {
 
       try {
         const username = session?.user?.username;
-        const url = new URL(`${baseUrl}/api/recipe`);
+        const url = new URL(`/api/recipe`, window.location.origin);
         url.searchParams.set('id', Array.isArray(id) ? id[0] : id);
         if (opts?.includeUser && username)
           url.searchParams.set('username', username);
@@ -162,7 +160,7 @@ export default function RecipePage() {
         setLoading(false);
       }
     },
-    [id, session?.user?.username, session?.user?.preferredUnits, baseUrl],
+    [id, session?.user?.username, session?.user?.preferredUnits],
   );
 
   useEffect(() => {
@@ -185,7 +183,7 @@ export default function RecipePage() {
     try {
       const idStr = Array.isArray(id) ? id[0] : id;
       const res = await fetch(
-        `${baseUrl}/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
+        `/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
         { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update like');
@@ -224,7 +222,7 @@ export default function RecipePage() {
     try {
       const idStr = Array.isArray(id) ? id[0] : id;
       const res = await fetch(
-        `${baseUrl}/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
+        `/api/recipe?id=${encodeURIComponent(idStr)}&username=${encodeURIComponent(username)}&action=${action}`,
         { method: 'PATCH' },
       );
       if (!res.ok) throw new Error('Failed to update favourite');

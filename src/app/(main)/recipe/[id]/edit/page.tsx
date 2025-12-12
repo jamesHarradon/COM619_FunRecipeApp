@@ -33,7 +33,6 @@ interface Ingredient {
 export default function EditRecipePage() {
   const { id } = useParams();
   const router = useRouter();
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
   const { data: session, status } = useSession();
 
   const [recipe, setRecipe] = useState<any>(null);
@@ -65,7 +64,7 @@ export default function EditRecipePage() {
       try {
         const loggedInUsername = (session?.user as any)?.username;
         const res = await fetch(
-          `${baseUrl}/api/recipe?id=${id}${
+          `/api/recipe?id=${id}${
             loggedInUsername ? `&username=${loggedInUsername}` : ''
           }`,
         );
@@ -113,7 +112,7 @@ export default function EditRecipePage() {
     };
 
     fetchRecipe();
-  }, [id, status, session, baseUrl]);
+  }, [id, status, session]);
 
   // Auto resize all step textareas
   useEffect(() => {
@@ -204,7 +203,7 @@ export default function EditRecipePage() {
     };
 
     try {
-      const res = await fetch(`${baseUrl}/api/recipe?id=${id}`, {
+      const res = await fetch(`/api/recipe?id=${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
