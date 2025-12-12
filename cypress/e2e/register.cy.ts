@@ -46,7 +46,7 @@ describe('Register Page', () => {
     cy.contains('Failed to register').should('be.visible');
   });
 
-  it('should redirect to login on success', () => {
+  it('should redirect to homepage on success', () => {
     cy.intercept('POST', '/api/user', {
       statusCode: 200,
       body: { ok: true },
@@ -58,7 +58,7 @@ describe('Register Page', () => {
     cy.get('button[type="submit"]').click();
 
     cy.wait('@registerRequest');
-    cy.url().should('include', '/login');
+    cy.url().should('include', '/');
   });
 
   it('should navigate back with the arrow button', () => {

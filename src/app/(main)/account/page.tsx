@@ -277,7 +277,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                 <Image
                   src={avatarPreview || '/images/default-avatar.png'}
-                  alt="User avatar"
+                  alt="avatar"
                   width={64}
                   height={64}
                   className="h-16 w-16 rounded-full object-cover border"

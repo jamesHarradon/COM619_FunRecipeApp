@@ -51,7 +51,7 @@ const ProfileDropdown: React.FC = () => {
               onClick={toggleDropdown}
               width={48}
               height={48}
-              alt="User avatar"
+              alt="avatar"
               className="h-12 w-12 rounded-full object-cover"
             />
           </div>
@@ -83,7 +83,7 @@ const ProfileDropdown: React.FC = () => {
                         (userData as any)?.imageUrl ||
                         '/images/default-avatar.png'
                       }
-                      alt="User Avatar"
+                      alt="avatar"
                       fill
                       style={{ objectFit: 'cover' }}
                     />
